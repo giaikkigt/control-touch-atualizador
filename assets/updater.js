@@ -63,7 +63,8 @@ let manifesto = null;
 let porta = null;
 let transporte = null;
 let loader = null;
-let tabelaPlaca = null; // partições lidas da tela
+let tabelaPlaca = null; // partições da tela (iguais às da versão escolhida)
+let md5Placa = null;     // MD5 da área da tabela de partições (0x8000, 3 KB), calculado pela própria tela
 let ocupado = false;
 
 // ---------- console / interface ----------
@@ -179,15 +180,42 @@ function descreverFirmware(t) {
 
 let tabelaVersao = null;
 let compatMsg = null;
+// A tela calcula o MD5 da área da tabela; comparamos com a tabela da versão completada com 0xFF (como fica na memória).
+const TAM_TABELA = 0xc00;
+function md5Tabela(bytes) {
+  const b = new Uint8Array(TAM_TABELA).fill(0xff);
+  b.set(bytes.subarray(0, TAM_TABELA));
+  return md5Hex(b);
+}
+// Descobre qual produto está na tela, comparando com a tabela da versão atual de cada produto do site.
+async function identificarPlaca() {
+  try {
+    const lista = (await (await fetch("firmware/produtos.json", { cache: "no-cache" })).json()).produtos;
+    for (const id of lista) {
+      const m = await (await fetch(`firmware/${id}/manifest.json`, { cache: "no-cache" })).json();
+      for (const v of m.versoes) {
+        const pt = v.partes.find((p) => p.arquivo.endsWith("partition-table.bin"));
+        const r = await fetch(`firmware/${id}/${pt.arquivo}`, { cache: "no-cache" });
+        if (md5Tabela(new Uint8Array(await r.arrayBuffer())) === md5Placa) return m.nome;
+      }
+    }
+  } catch {}
+  return null;
+}
+
 async function conferirCompatibilidade() {
   compatMsg = null;
   alerta("");
-  if (!tabelaPlaca) { atualizarBotoes(); return; }
+  tabelaPlaca = null;
+  if (!md5Placa) { atualizarBotoes(); return; }
   const v = versaoEscolhida();
   const pt = v.partes.find((p) => p.arquivo.endsWith("partition-table.bin"));
-  tabelaVersao = lerTabela(await baixar(pt, false));
-  if (chaveTabela(tabelaVersao) !== chaveTabela(tabelaPlaca)) {
-    compatMsg = `Esta tela está com <b>${descreverFirmware(tabelaPlaca)}</b>, que é diferente da ${manifesto.nome}. ` +
+  const bytes = await baixar(pt, false);
+  if (md5Tabela(bytes) === md5Placa) {
+    tabelaPlaca = lerTabela(bytes);
+  } else {
+    const nome = await identificarPlaca();
+    compatMsg = `Esta tela está com <b>${nome || "outro firmware"}</b>, que é diferente da ${manifesto.nome}. ` +
       `A atualização só funciona sobre o mesmo firmware, para não apagar nada. Confira se você escolheu o modelo certo na <a href="index.html">página inicial</a>.`;
     alerta(compatMsg);
   }
@@ -219,7 +247,8 @@ $("btnConectar").onclick = async () => {
     aviso("");
     porta = await escolherPorta();
     const { chip, mac } = await conectarComTentativas();
-    $("board").innerHTML = `Tela encontrada: <b>${chip}</b> · MAC <b>${mac}</b><br>Firmware atual: <b>${descreverFirmware(tabelaPlaca)}</b>`;
+    const nome = await identificarPlaca();
+    $("board").innerHTML = `Tela encontrada: <b>${chip}</b> · MAC <b>${mac}</b><br>Firmware atual: <b>${nome || "não reconhecido"}</b>`;
     $("board").classList.add("show");
     status("Conectado", "on");
     log("Conectado.", "ok");
@@ -260,8 +289,9 @@ async function umaTentativa() {
   if (!/ESP32-S3/i.test(chip)) throw new PlacaErrada(`Esta placa é um ${chip}. As telas Control Touch usam ESP32-S3; confira se ligou a tela certa.`);
   const mac = await comTempo(loader.chip.readMac(loader), 8000);
   status("Lendo a tela…", "busy");
-  log("Lendo a tabela de partições da tela…");
-  tabelaPlaca = lerTabela(await comTempo(loader.readFlash(0x8000, 0xc00), 20000));
+  log("Conferindo a tabela de partições da tela…");
+  md5Placa = String(await comTempo(loader.flashMd5sum(0x8000, TAM_TABELA), 15000)).toLowerCase();
+  log("MD5 da tabela: " + md5Placa);
   return { chip, mac };
 }
 
@@ -275,7 +305,7 @@ async function conectarComTentativas() {
       if (e instanceof PlacaErrada || e?.name === "NotFoundError") throw e;
       log(`Tentativa ${n} não deu certo: ${e?.message || e}`, "e");
       await transporte?.largar();
-      transporte = loader = tabelaPlaca = null;
+      transporte = loader = tabelaPlaca = md5Placa = null;
       if (n >= TENTATIVAS) throw e;
       await relogio(1500);
     }
@@ -291,7 +321,7 @@ function aviso(html) {
 async function limpar() {
   try { await comTempo(transporte?.disconnect() ?? Promise.resolve(), 3000); } catch {}
   await transporte?.largar?.();
-  porta = transporte = loader = tabelaPlaca = null;
+  porta = transporte = loader = tabelaPlaca = md5Placa = null;
   compatMsg = null;
   alerta("");
   $("board").classList.remove("show");
