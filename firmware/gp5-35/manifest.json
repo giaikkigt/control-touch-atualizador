@@ -14,7 +14,7 @@
     "Clique em Conectar e escolha a porta que aparecer (geralmente “USB JTAG/serial debug unit”).",
     "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
   ],
-  "dica": "Se a porta não aparecer, tire e coloque o cabo USB de novo e clique em Conectar. Só telas que ainda estão na versão 1.0 precisam, uma única vez, ser ligadas segurando o botão BOOT; da 1.1 em diante não precisa mais.",
+  "dica": "Se a porta não aparecer, tire e coloque o cabo USB de novo e clique em Conectar.",
   "atual": "1.1",
   "versoes": [
     {
