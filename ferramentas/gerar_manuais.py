@@ -44,7 +44,7 @@ MANUAIS = {
 
 
 def main():
-    alvos = sys.argv[1:] or list(MANUAIS)
+    alvos = sys.argv[1:] or ["nano-35", "gp-35"]  # nano-43 saiu do site
     os.makedirs(SAIDA, exist_ok=True)
     with tempfile.TemporaryDirectory(prefix="manuais-") as tmp:
         shutil.copy(os.path.join(FONTE, "manual.css"), tmp)

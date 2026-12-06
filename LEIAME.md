@@ -11,7 +11,7 @@ Se a tabela de partições da tela for diferente da versão escolhida (por exemp
 - `firmware/<produto>/manifest.json` + `firmware/<produto>/<versão>/*.bin`
 - `assets/vendor/esptool-js-0.7.1.js`: biblioteca da Espressif (Apache-2.0, licença ao lado)
 
-Produtos: `nano-35` (JC3248W535), `nano-43` (Waveshare 4.3), `gp5-35` (JC3248W535 com GP-5).
+Produtos: `nano-35` (JC3248W535) e `gp5-35` (JC3248W535 com GP-5). A tela 4,3" (`nano-43`) saiu do site em 06/12/2026; os arquivos dela ficaram em `_material/fora-do-site/`.
 
 ## Publicar uma versão nova
 1. Compile normalmente (`build_giliar.sh`, `build_giliar43.sh`, `gp5bt_compilar.sh`).
