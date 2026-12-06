@@ -34,6 +34,7 @@
           <button id="btnDesconectar" disabled>Desconectar</button>
           <span class="status" id="status">Desconectado</span>
         </div>
+        <div class="alert" id="aviso" role="alert" style="margin-top:14px"></div>
         <div class="board" id="board"></div>
       </section>
 
@@ -53,11 +54,11 @@
         <div class="ptext" id="ptext" role="status"></div>
       </section>
 
-      <section class="step">
-        <h2><span class="n">3</span>Console</h2>
-        <div class="console" id="console" aria-live="polite"></div>
+      <details class="tecnico">
+        <summary>Detalhes técnicos (para o suporte)</summary>
+        <div class="console" id="console"></div>
         <div class="row" style="margin-top:10px"><button id="btnLimpar">Limpar</button></div>
-      </section>
+      </details>
     </div>
   </main>
 
@@ -70,6 +71,6 @@
   <form method="dialog"><button class="primary">OK</button></form>
 </dialog>
 
-<script type="module" src="assets/updater.js"></script>
+<script type="module" src="assets/updater.js?v=2"></script>
 </body>
 </html>

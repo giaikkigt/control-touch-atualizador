@@ -1,5 +1,59 @@
 // Control Touch · atualizador USB (somente atualização: nunca apaga a memória da tela).
-import { ESPLoader, Transport } from "./vendor/esptool-js-0.7.1.js";
+import { ESPLoader, Transport } from "./vendor/esptool-js-0.7.1-ct.js";
+
+// ---------- relógio que não fica lento com a aba em segundo plano ----------
+// O Chrome atrasa os timers de abas escondidas (até 1 por minuto). As pausas do esptool e os nossos limites de
+// tempo usam um Worker, que não sofre esse atraso.
+const relogio = (() => {
+  try {
+    const w = new Worker(URL.createObjectURL(new Blob(
+      ["onmessage=e=>setTimeout(()=>postMessage(e.data.id),e.data.ms)"], { type: "text/javascript" })));
+    const espera = new Map();
+    let prox = 1;
+    w.onmessage = (e) => { const f = espera.get(e.data); espera.delete(e.data); f?.(); };
+    return (ms) => new Promise((ok) => { const id = prox++; espera.set(id, ok); w.postMessage({ id, ms }); });
+  } catch {
+    return (ms) => new Promise((ok) => setTimeout(ok, ms));
+  }
+})();
+globalThis.__ctSleep = relogio;
+
+class TempoEsgotado extends Error {}
+function comTempo(promessa, ms) {
+  let vivo = true;
+  return Promise.race([
+    promessa.finally(() => { vivo = false; }),
+    relogio(ms).then(() => { if (vivo) throw new TempoEsgotado("tempo esgotado"); return promessa; }),
+  ]);
+}
+
+// Transporte que escreve em pedaços e que pode ser largado de vez se a tela parar de responder.
+const MORTO = { readable: null, writable: null, getInfo: () => ({}), setSignals: async () => {}, close: async () => {} };
+class TransporteSeguro extends Transport {
+  async write(dados) {
+    if (this.morto) throw new Error("conexão encerrada");
+    const quadro = this.slipWriter(dados);
+    if (!this.device.writable) return;
+    const w = this.device.writable.getWriter();
+    this.escritor = w;
+    try {
+      for (let i = 0; i < quadro.length; i += 512) await w.write(quadro.subarray(i, i + 512));
+    } finally {
+      this.escritor = null;
+      try { w.releaseLock(); } catch {}
+    }
+  }
+  async largar() {
+    if (this.morto) return;
+    this.morto = true;
+    const porta = this.device;
+    this.onDeviceLostCallback = null;
+    try { await this.escritor?.abort(); } catch {}
+    try { await this.reader?.cancel(); } catch {}
+    this.device = MORTO; // o laço de leitura antigo para de ler desta porta
+    try { await comTempo(porta.close(), 3000); } catch {}
+  }
+}
 
 const $ = (id) => document.getElementById(id);
 const produtoId = new URLSearchParams(location.search).get("p") || "nano-35";
@@ -162,14 +216,9 @@ $("btnConectar").onclick = async () => {
   ocupado = true; atualizarBotoes();
   status("Conectando…", "busy");
   try {
-    porta = await navigator.serial.requestPort();
-    transporte = new Transport(porta, false);
-    loader = new ESPLoader({ transport: transporte, baudrate: 921600, terminal, debugLogging: false });
-    const chip = await loader.main();
-    if (!/ESP32-S3/i.test(chip)) throw new Error(`a placa conectada é ${chip}, e as telas Control Touch usam ESP32-S3`);
-    const mac = await loader.chip.readMac(loader);
-    log("Lendo a tabela de partições da tela…");
-    tabelaPlaca = lerTabela(await loader.readFlash(0x8000, 0xc00));
+    aviso("");
+    porta = await escolherPorta();
+    const { chip, mac } = await conectarComTentativas();
     $("board").innerHTML = `Tela encontrada: <b>${chip}</b> · MAC <b>${mac}</b><br>Firmware atual: <b>${descreverFirmware(tabelaPlaca)}</b>`;
     $("board").classList.add("show");
     status("Conectado", "on");
@@ -177,16 +226,71 @@ $("btnConectar").onclick = async () => {
     transporte.setDeviceLostCallback?.(() => { log("A tela foi desconectada.", "e"); limpar(); });
     await conferirCompatibilidade();
   } catch (e) {
-    if (e?.name === "NotFoundError") log("Nenhuma porta escolhida.");
-    else log("Não foi possível conectar: " + (e?.message || e), "e");
     await limpar();
+    if (e?.name === "NotFoundError") { log("Nenhuma porta escolhida."); return; }
+    log("Não foi possível conectar: " + (e?.message || e), "e");
+    if (e instanceof PlacaErrada) aviso(e.message);
+    else if (e?.name === "NetworkError" || e?.name === "InvalidStateError") aviso(MSG_PORTA_OCUPADA);
+    else aviso(MSG_NAO_CONECTOU);
   } finally {
     ocupado = false; atualizarBotoes();
   }
 };
 
+class PlacaErrada extends Error {}
+const MSG_NAO_CONECTOU = "<b>A tela não respondeu.</b> Faça assim e clique em <b>Conectar</b> de novo:" +
+  "<ol><li>Tire o cabo USB da tela e coloque de novo.</li>" +
+  "<li>Se ainda não conectar: segure o botão <b>BOOT</b> da placa, aperte e solte o <b>RESET</b> e solte o BOOT.</li>" +
+  "<li>Use um cabo USB-C de dados (cabo só de carga não funciona).</li></ol>";
+const MSG_PORTA_OCUPADA = "<b>A porta da tela está sendo usada por outro programa ou outra aba.</b> " +
+  "Feche as outras abas deste site e programas como o Cortex Cloud, tire e coloque o cabo USB e clique em <b>Conectar</b> de novo.";
+
+// Usa a porta que este site já tem permissão para abrir, se houver só uma; senão pergunta.
+async function escolherPorta() {
+  const conhecidas = (await navigator.serial.getPorts()).filter((p) => p.getInfo().usbVendorId === 0x303a);
+  if (conhecidas.length === 1) return conhecidas[0];
+  return navigator.serial.requestPort({ filters: [{ usbVendorId: 0x303a }] });
+}
+
+async function umaTentativa() {
+  transporte = new TransporteSeguro(porta, false);
+  loader = new ESPLoader({ transport: transporte, baudrate: 921600, terminal, debugLogging: false });
+  loader.ESP_RAM_BLOCK = 0x800; // pedaços menores para o programa de gravação
+  const chip = await comTempo(loader.main(), 30000);
+  if (!/ESP32-S3/i.test(chip)) throw new PlacaErrada(`Esta placa é um ${chip}. As telas Control Touch usam ESP32-S3; confira se ligou a tela certa.`);
+  const mac = await comTempo(loader.chip.readMac(loader), 8000);
+  status("Lendo a tela…", "busy");
+  log("Lendo a tabela de partições da tela…");
+  tabelaPlaca = lerTabela(await comTempo(loader.readFlash(0x8000, 0xc00), 20000));
+  return { chip, mac };
+}
+
+async function conectarComTentativas() {
+  const TENTATIVAS = 3;
+  for (let n = 1; ; n++) {
+    status(n === 1 ? "Conectando…" : `Conectando… (tentativa ${n} de ${TENTATIVAS})`, "busy");
+    try {
+      return await umaTentativa();
+    } catch (e) {
+      if (e instanceof PlacaErrada || e?.name === "NotFoundError") throw e;
+      log(`Tentativa ${n} não deu certo: ${e?.message || e}`, "e");
+      await transporte?.largar();
+      transporte = loader = tabelaPlaca = null;
+      if (n >= TENTATIVAS) throw e;
+      await relogio(1500);
+    }
+  }
+}
+
+function aviso(html) {
+  const a = $("aviso");
+  a.innerHTML = html || "";
+  a.classList.toggle("show", !!html);
+}
+
 async function limpar() {
-  try { await transporte?.disconnect(); } catch {}
+  try { await comTempo(transporte?.disconnect() ?? Promise.resolve(), 3000); } catch {}
+  await transporte?.largar?.();
   porta = transporte = loader = tabelaPlaca = null;
   compatMsg = null;
   alerta("");
@@ -219,7 +323,14 @@ $("btnGravar").onclick = async () => {
     const total = arquivos.reduce((s, a) => s + a.data.length, 0);
     const feitos = arquivos.map(() => 0);
     log(`Atualizando para ${v.versao} (${(total / 1e6).toFixed(1)} MB)…`);
-    await loader.writeFlash({
+    let ultimo = Date.now(), parou = false;
+    const vigia = (async () => {
+      while (!parou) {
+        await relogio(2000);
+        if (!parou && Date.now() - ultimo > 45000) throw new TempoEsgotado("a gravação parou de avançar");
+      }
+    })();
+    const gravacao = loader.writeFlash({
       fileArray: arquivos,
       flashMode: "keep",
       flashFreq: "keep",
@@ -227,20 +338,25 @@ $("btnGravar").onclick = async () => {
       eraseAll: false,
       compress: true,
       reportProgress: (idx, escrito, tot) => {
+        ultimo = Date.now();
         feitos[idx] = arquivos[idx].data.length * (escrito / tot);
         const f = feitos.reduce((s, x) => s + x, 0) / total;
         progresso(0.05 + f * 0.95, `Gravando… ${Math.round(f * 100)}%`);
       },
       calculateMD5Hash: md5Hex,
     });
+    try { await Promise.race([gravacao, vigia]); } finally { parou = true; }
     progresso(1, "Concluído. Reiniciando a tela…");
     log("Atualização concluída e conferida.", "ok");
-    await loader.after("hard_reset");
+    try { await comTempo(loader.after("hard_reset"), 5000); } catch {}
     await limpar();
     $("fim").showModal();
   } catch (e) {
     log("Erro: " + (e?.message || e), "e");
-    progresso(0, "A atualização não terminou. Desligue e ligue o cabo e tente de novo; os ajustes da tela não foram apagados.");
+    await limpar();
+    progresso(0, "");
+    aviso("<b>A atualização não terminou.</b> Seus presets e ajustes não foram apagados. Tire o cabo USB da tela, " +
+      "coloque de novo e clique em <b>Conectar</b> e depois em <b>Atualizar</b>. A tela só volta a ligar normalmente depois que a atualização terminar.");
   } finally {
     ocupado = false; atualizarBotoes();
   }
