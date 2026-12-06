@@ -1,0 +1,5 @@
+Pedal M-VAVE Chocolate Plus por Bluetooth: troca presets da Nano, botões A–D com modo Aprender.
+Ações de segurar (A = PRESET, D = STOMP) com o Chocolate no modo CC.
+Ícone Bluetooth no topo: Configurar Chocolate e Procurar pedal MIDI.
+Linha do pedal de expressão na parte de baixo da tela.
+O pedal reconecta sozinho cerca de 2 s depois de carregar os presets.

@@ -1,0 +1,7 @@
+Tela de abertura com o logo Control Touch animado.
+GATE: toque liga/desliga o noise gate; segurar ajusta a quantidade.
+Salvar preset (disquete laranja quando há mudanças).
+Cor por preset: segure um quadrante e escolha entre 12 cores.
+TODOS OS PRESETS: veja os 64 presets e carregue qualquer um.
+Renomear preset: segure o nome no topo.
+MIDI: CC 69 alterna PRESET/STOMP, CC 70 = PRESET, CC 71 = STOMP.

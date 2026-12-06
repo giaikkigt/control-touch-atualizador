@@ -1,0 +1,4 @@
+Controla o Valeton GP-5 sem fio, por Bluetooth LE.
+GP-5 e pedal M-VAVE Chocolate Plus conectados ao mesmo tempo.
+Tela Configurar Chocolate (segure o ícone Bluetooth): botões A–D com modo Aprender.
+Sincronização ao ligar caiu de 14 s para 3 s.

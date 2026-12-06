@@ -1,0 +1,116 @@
+{
+  "id": "nano-43",
+  "nome": "Control Touch Nano 4,3\"",
+  "subtitulo": "Para Neural DSP Nano Cortex · tela Waveshare ESP32-S3-Touch-LCD-4.3 (4,3\", 800×480)",
+  "logo": "assets/logo.png",
+  "chip": "ESP32-S3",
+  "flash": {
+    "modo": "dio",
+    "frequencia": "80m",
+    "tamanho": "16MB"
+  },
+  "passos": [
+    "Ligue a tela no computador com um cabo USB-C de dados (cabo só de carga não funciona).",
+    "Clique em Conectar e escolha a porta que aparecer (geralmente “USB JTAG/serial debug unit”).",
+    "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
+  ],
+  "dica": "Se a porta não aparecer ou a conexão falhar: segure o botão BOOT, aperte e solte RESET, solte o BOOT e clique em Conectar de novo.",
+  "atual": "1.3",
+  "versoes": [
+    {
+      "versao": "1.3",
+      "data": "2026-12-06",
+      "notas": [
+        "Expression pedal assignments como no Cortex Cloud: RANGE e BYPASS, gravados no preset na hora.",
+        "Settings II: IR Bypass, Preset e Knob operation mode, Trails, saídas analógicas, Mute input e Mute outputs.",
+        "Modo STOMP: setas para o preset anterior e o seguinte; tocar no nome do bloco troca o efeito.",
+        "Modo STOMP: o efeito do pedal de expressão enche de baixo para cima conforme você pisa.",
+        "Correção: a tela não reinicia mais ao abrir a página do pedal de expressão."
+      ],
+      "partes": [
+        {
+          "arquivo": "1.3/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "a0e6b22948fe373fcf242d0572b13dfb89b0ba0a959d69ae9388dff7925eb89d"
+        },
+        {
+          "arquivo": "1.3/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "903dec3b501cf1a12632c562aa6e44d55365c0e34b5ff8aedc389c94a5a1cabe"
+        },
+        {
+          "arquivo": "1.3/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 2506128,
+          "sha256": "c8e1403a1136eacedd7500074c9d81f3421946f918ad879b7604c346fc9b9b39"
+        }
+      ]
+    },
+    {
+      "versao": "1.2",
+      "data": "2026-12-05",
+      "notas": [
+        "Pedal M-VAVE Chocolate Plus por Bluetooth: troca presets da Nano, botões A–D com modo Aprender.",
+        "Ações de segurar (A = PRESET, D = STOMP) com o Chocolate no modo CC.",
+        "Ícone Bluetooth no topo: Configurar Chocolate e Procurar pedal MIDI.",
+        "Linha do pedal de expressão na parte de baixo da tela.",
+        "O pedal reconecta sozinho cerca de 2 s depois de carregar os presets."
+      ],
+      "partes": [
+        {
+          "arquivo": "1.2/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "a0e6b22948fe373fcf242d0572b13dfb89b0ba0a959d69ae9388dff7925eb89d"
+        },
+        {
+          "arquivo": "1.2/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "903dec3b501cf1a12632c562aa6e44d55365c0e34b5ff8aedc389c94a5a1cabe"
+        },
+        {
+          "arquivo": "1.2/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 2499072,
+          "sha256": "bb4bbcd1c3dcad15e54a4eeef560dd17735c45a0270615e6cbf347a2bf941325"
+        }
+      ]
+    },
+    {
+      "versao": "1.1",
+      "data": "2026-11-28",
+      "notas": [
+        "Tela de abertura com o logo Control Touch animado.",
+        "GATE: toque liga/desliga o noise gate; segurar ajusta a quantidade.",
+        "Salvar preset (disquete laranja quando há mudanças).",
+        "Cor por preset: segure um quadrante e escolha entre 12 cores.",
+        "TODOS OS PRESETS: veja os 64 presets e carregue qualquer um.",
+        "Renomear preset: segure o nome no topo.",
+        "MIDI: CC 69 alterna PRESET/STOMP, CC 70 = PRESET, CC 71 = STOMP."
+      ],
+      "partes": [
+        {
+          "arquivo": "1.1/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "a0e6b22948fe373fcf242d0572b13dfb89b0ba0a959d69ae9388dff7925eb89d"
+        },
+        {
+          "arquivo": "1.1/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 160,
+          "sha256": "5fac3542e3f36f1e3ca016085ecf95cf9f57e2dd1e0b39f991cf314aa88ec7ed"
+        },
+        {
+          "arquivo": "1.1/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 2484336,
+          "sha256": "f5380ed02f087d9a46584d00add68f25775f70113b1bdbaec14c8b6568c881e9"
+        }
+      ]
+    }
+  ]
+}

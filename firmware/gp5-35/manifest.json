@@ -1,0 +1,63 @@
+{
+  "id": "gp5-35",
+  "nome": "Control Touch GP 3,5\"",
+  "subtitulo": "Para Valeton GP-5 por Bluetooth · tela Guition JC3248W535 (3,5\", 480×320)",
+  "logo": "assets/logo-gp.png",
+  "chip": "ESP32-S3",
+  "flash": {
+    "modo": "dio",
+    "frequencia": "80m",
+    "tamanho": "16MB"
+  },
+  "passos": [
+    "Segure o botão BOOT na parte de trás da tela e, segurando, ligue o cabo USB-C no computador. Solte o BOOT depois de 1 segundo.",
+    "Clique em Conectar e escolha a porta que aparecer (geralmente “USB JTAG/serial debug unit”).",
+    "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
+  ],
+  "dica": "Com o firmware GP rodando, a USB da tela vira “host” 3 segundos depois de ligar e o computador deixa de enxergá-la. Por isso é preciso ligar segurando o BOOT.",
+  "atual": "1.0",
+  "versoes": [
+    {
+      "versao": "1.0",
+      "data": "2026-12-04",
+      "notas": [
+        "Controla o Valeton GP-5 sem fio, por Bluetooth LE.",
+        "GP-5 e pedal M-VAVE Chocolate Plus conectados ao mesmo tempo.",
+        "Tela Configurar Chocolate (segure o ícone Bluetooth): botões A–D com modo Aprender.",
+        "Sincronização ao ligar caiu de 14 s para 3 s."
+      ],
+      "partes": [
+        {
+          "arquivo": "1.0/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "224979f0af19c70e37d9d0f4b0e02c25e4e55b69417e7c81a837d691b48eced3"
+        },
+        {
+          "arquivo": "1.0/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "dda453342c9ca946f3368d6aa0bcae527546ec36c0c3fffe49da5b7eb230cc0e"
+        },
+        {
+          "arquivo": "1.0/ota_data_initial.bin",
+          "endereco": "0xD000",
+          "tamanho": 8192,
+          "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+        },
+        {
+          "arquivo": "1.0/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 4343648,
+          "sha256": "5d04092a3962af4d50e4bb248a0e49bafc5a890c783d0e25b3b1025373fc4376"
+        },
+        {
+          "arquivo": "1.0/skins.bin",
+          "endereco": "0x4F2000",
+          "tamanho": 5867098,
+          "sha256": "35261d0993123cfd3ccca2011d9555e54ab919a21d44e058478291aadfc71d8e"
+        }
+      ]
+    }
+  ]
+}

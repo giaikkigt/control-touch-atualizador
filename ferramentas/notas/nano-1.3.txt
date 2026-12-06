@@ -1,0 +1,5 @@
+Expression pedal assignments como no Cortex Cloud: RANGE e BYPASS, gravados no preset na hora.
+Settings II: IR Bypass, Preset e Knob operation mode, Trails, saídas analógicas, Mute input e Mute outputs.
+Modo STOMP: setas para o preset anterior e o seguinte; tocar no nome do bloco troca o efeito.
+Modo STOMP: o efeito do pedal de expressão enche de baixo para cima conforme você pisa.
+Correção: a tela não reinicia mais ao abrir a página do pedal de expressão.
