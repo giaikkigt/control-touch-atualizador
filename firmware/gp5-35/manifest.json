@@ -10,13 +10,53 @@
     "tamanho": "16MB"
   },
   "passos": [
-    "Segure o botão BOOT na parte de trás da tela e, segurando, ligue o cabo USB-C no computador. Solte o BOOT depois de 1 segundo.",
+    "Ligue a tela no computador com um cabo USB-C de dados (cabo só de carga não funciona).",
     "Clique em Conectar e escolha a porta que aparecer (geralmente “USB JTAG/serial debug unit”).",
     "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
   ],
-  "dica": "Com o firmware GP rodando, a USB da tela vira “host” 3 segundos depois de ligar e o computador deixa de enxergá-la. Por isso é preciso ligar segurando o BOOT.",
-  "atual": "1.0",
+  "dica": "Se a porta não aparecer, tire e coloque o cabo USB de novo e clique em Conectar. Só telas que ainda estão na versão 1.0 precisam, uma única vez, ser ligadas segurando o botão BOOT; da 1.1 em diante não precisa mais.",
+  "atual": "1.1",
   "versoes": [
+    {
+      "versao": "1.1",
+      "data": "2026-12-06",
+      "notas": [
+        "Atualização pelo site sem apertar botão: ligada no computador, a tela fica pronta para atualizar.",
+        "Com o pedal ou carregador na USB, funciona como antes."
+      ],
+      "partes": [
+        {
+          "arquivo": "1.1/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "47039476611b65331d856915241707a5a9da39898f2ac2df66c863dfa405cbce"
+        },
+        {
+          "arquivo": "1.1/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "dda453342c9ca946f3368d6aa0bcae527546ec36c0c3fffe49da5b7eb230cc0e"
+        },
+        {
+          "arquivo": "1.1/ota_data_initial.bin",
+          "endereco": "0xD000",
+          "tamanho": 8192,
+          "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+        },
+        {
+          "arquivo": "1.1/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 4343776,
+          "sha256": "b1d0854d1729078da80948454c97d6365e5913625effacfae4412bc952c6ef9d"
+        },
+        {
+          "arquivo": "1.1/skins.bin",
+          "endereco": "0x4F2000",
+          "tamanho": 5867098,
+          "sha256": "35261d0993123cfd3ccca2011d9555e54ab919a21d44e058478291aadfc71d8e"
+        }
+      ]
+    },
     {
       "versao": "1.0",
       "data": "2026-12-04",
