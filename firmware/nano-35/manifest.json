@@ -14,7 +14,7 @@
     "Clique em Conectar e escolha a porta que aparecer (geralmente “USB JTAG/serial debug unit”).",
     "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
   ],
-  "dica": "Se a porta não aparecer ou a conexão falhar: segure o botão BOOT, aperte e solte RESET, solte o BOOT e clique em Conectar de novo.",
+  "dica": "Se a porta não aparecer ou a conexão falhar: tire e coloque o cabo USB de novo e clique em Conectar.",
   "atual": "1.3",
   "versoes": [
     {

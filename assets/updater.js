@@ -269,7 +269,7 @@ $("btnConectar").onclick = async () => {
 class PlacaErrada extends Error {}
 const MSG_NAO_CONECTOU = "<b>A tela não respondeu.</b> Faça assim e clique em <b>Conectar</b> de novo:" +
   "<ol><li>Tire o cabo USB da tela e coloque de novo.</li>" +
-  "<li>Se ainda não conectar: segure o botão <b>BOOT</b> da placa, aperte e solte o <b>RESET</b> e solte o BOOT.</li>" +
+  "<li>Se ainda não conectar, feche outras abas deste site e reinicie o Chrome.</li>" +
   "<li>Use um cabo USB-C de dados (cabo só de carga não funciona).</li></ol>";
 const MSG_PORTA_OCUPADA = "<b>A porta da tela está sendo usada por outro programa ou outra aba.</b> " +
   "Feche as outras abas deste site e programas como o Cortex Cloud, tire e coloque o cabo USB e clique em <b>Conectar</b> de novo.";
