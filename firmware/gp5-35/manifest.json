@@ -15,8 +15,50 @@
     "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
   ],
   "dica": "Se a porta não aparecer, tire e coloque o cabo USB de novo e clique em Conectar.",
-  "atual": "1.1",
+  "atual": "1.2",
   "versoes": [
+    {
+      "versao": "1.2",
+      "data": "2026-12-06",
+      "notas": [
+        "Barra de baixo: setas para o preset anterior e o seguinte, com o número e o nome do preset no meio (no lugar do TROCAR).",
+        "Ícone Bluetooth: um toque abre o painel (não precisa mais segurar).",
+        "Chocolate conecta mais rápido depois que a GP-5 sincroniza.",
+        "Correção: o 00A do Chocolate agora vai para o preset 1A da GP-5."
+      ],
+      "partes": [
+        {
+          "arquivo": "1.2/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "fa0d0f73e9c1bfa850c988861741e3b158f27048205abb099656eb3fac74b423"
+        },
+        {
+          "arquivo": "1.2/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "dda453342c9ca946f3368d6aa0bcae527546ec36c0c3fffe49da5b7eb230cc0e"
+        },
+        {
+          "arquivo": "1.2/ota_data_initial.bin",
+          "endereco": "0xD000",
+          "tamanho": 8192,
+          "sha256": "7d2c7ac4888bfd75cd5f56e8d61f69595121183afc81556c876732fd3782c62f"
+        },
+        {
+          "arquivo": "1.2/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 4343840,
+          "sha256": "054823842810f95b8d5e8d035aade9e309904f9d9e57f495fa7b5aa287e90683"
+        },
+        {
+          "arquivo": "1.2/skins.bin",
+          "endereco": "0x4F2000",
+          "tamanho": 5867098,
+          "sha256": "35261d0993123cfd3ccca2011d9555e54ab919a21d44e058478291aadfc71d8e"
+        }
+      ]
+    },
     {
       "versao": "1.1",
       "data": "2026-12-06",

@@ -38,7 +38,7 @@ MANUAIS = {
                  "<tr><td>Alimentação</td><td>5 V pela USB-C marcada USB</td></tr>",
     }),
     "gp-35": dict(fonte="gp.html", pdf="manual-control-touch-gp-3.5.pdf", subs={
-        "VERSAO": "1.0", "T": "telas/gp", "FOTO": "fotos/pedalboard-gp5-35.png",
+        "VERSAO": "1.2", "T": "telas/gp", "FOTO": "fotos/pedalboard-gp5-35.png",
     }),
 }
 
