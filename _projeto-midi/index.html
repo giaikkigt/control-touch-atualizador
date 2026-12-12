@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Control Touch MIDI 3,5"</title>
+<meta name="claude:search" content="Projeto de um pedal controlador MIDI com tela touch de 3,5 polegadas e quatro footswitches nos cantos, com simulador interativo da tela. Clique nos footswitches ou nos quadrantes para ligar efeitos e ver a mensagem MIDI enviada. Inclui lista de peças, ligações dos pinos, circuito de saída MIDI, caixa e plano de firmware. Parecido com controladores MIDI de pedalboard com tela colorida.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c0e11;--band:#14171c;--line:#262b33;--ink:#eef1f4;--dim:#9aa3ae;--or:#f5a623;--bl:#2f8fd8}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font:700 clamp(32px,5vw,52px)/1.05 "IBM Plex Sans Condensed",sans-serif;margin:0 0 12px}
+h2{font:700 clamp(24px,3vw,34px)/1.1 "IBM Plex Sans Condensed",sans-serif;margin:0 0 16px}
+h3{font-size:18px;margin:0 0 8px}
+p{margin:0 0 12px;max-width:68ch}
+.lead{color:var(--dim);font-size:18px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--line);background:var(--bg);position:sticky;top:0;z-index:5}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:8px 14px;border-radius:999px;background:var(--band);font-size:15px}
+nav a:hover,nav a:focus-visible{background:var(--or);color:#111;outline:none}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:center}
+@media(max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}}
+
+/* pedal */
+.pedal{position:relative;aspect-ratio:1.18;background:linear-gradient(160deg,#2a2d32,#17191c 60%,#101113);border-radius:18px;box-shadow:inset 0 2px 0 #3b3f45,inset 0 -3px 0 #08090a,0 30px 50px -20px #000;padding:7% 6% 9%;display:grid;grid-template-rows:auto 1fr auto;container-type:inline-size}
+.fs{position:absolute;width:13%;aspect-ratio:1;border-radius:50%;border:0;cursor:pointer;background:radial-gradient(circle at 40% 35%,#f4f6f8,#9ba2aa 45%,#5b6168 70%,#2b2f34);box-shadow:0 0 0 4px #0b0c0e,0 0 0 7px #8b9198,0 6px 10px #000;transition:transform .08s}
+.fs:active,.fs.down{transform:scale(.92)}
+.fs:focus-visible{outline:3px solid var(--or);outline-offset:8px}
+.fs span{position:absolute;font:600 3.2cqw "IBM Plex Sans",sans-serif;color:#c9ced4;pointer-events:none}
+#fsC{left:5%;top:5%}#fsD{right:5%;top:5%}#fsA{left:5%;bottom:6%}#fsB{right:5%;bottom:6%}
+#fsC span,#fsA span{left:125%;top:30%}#fsD span,#fsB span{right:125%;top:30%}
+.bezel{grid-row:2;align-self:center;margin:0 auto;width:74%;background:#050506;border-radius:10px;padding:2.2%;box-shadow:inset 0 0 0 2px #1f2226}
+.brand{grid-row:3;text-align:center;font:700 3cqw "IBM Plex Sans Condensed",sans-serif;letter-spacing:.06em;color:#d7dbe0;margin-top:2.5%}
+
+/* screen 480x320 */
+.scr{aspect-ratio:3/2;background:#0a0c0f;border-radius:4px;display:grid;grid-template-rows:1fr auto 1fr;gap:2%;padding:2%;container-type:inline-size;user-select:none}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:2%}
+.t{position:relative;border:0;border-radius:2.2cqw;color:#fff;font:700 7.4cqw/1 "IBM Plex Sans Condensed",sans-serif;cursor:pointer;display:flex;align-items:center;justify-content:center;padding:0 3cqw;background:var(--c);opacity:.32;transition:opacity .12s,filter .12s;overflow:hidden}
+.t.on{opacity:1}
+.t b{position:absolute;left:0;right:0;height:1.6cqw;background:#fff;opacity:0}
+.top .t b{bottom:0}.bot .t b{top:0}
+.t.on b{opacity:.85}
+.t small{position:absolute;top:1.6cqw;right:2.4cqw;font:600 3.4cqw "IBM Plex Sans",sans-serif;opacity:.8}
+.bot .t small{top:auto;bottom:1.6cqw}
+.t:focus-visible{outline:.8cqw solid #fff;outline-offset:-.8cqw}
+.mid{text-align:center;padding:1cqw 0}
+.mid .nm{font:700 7.6cqw/1.1 "IBM Plex Sans",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mid .info{display:flex;justify-content:space-between;font:600 3.6cqw "IBM Plex Sans",sans-serif;color:#cfd5db;padding:0 1cqw;margin-top:.6cqw}
+.mid .bpm{color:#ff5d5d}
+.mid .msg{font:600 3.2cqw "IBM Plex Sans",sans-serif;color:var(--or);height:4.4cqw;margin-top:.4cqw}
+
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+button.b{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--band);color:var(--ink);font:600 16px "IBM Plex Sans",sans-serif;cursor:pointer}
+button.b:hover{border-color:var(--or)}
+button.b:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.note{font-size:14px;color:var(--dim);margin-top:10px}
+.log{margin-top:16px;background:#07080a;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font:14px/1.6 ui-monospace,Menlo,monospace;color:#cfe;height:132px;overflow:auto}
+
+.alt{background:var(--band)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:18px}
+.alt .card{background:#0f1215}
+.kv{font:700 30px/1 "IBM Plex Sans Condensed",sans-serif;color:var(--or);margin-bottom:6px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--dim);font-weight:600}
+td.pin{font-weight:700;color:var(--or);white-space:nowrap}
+.warn{border-left:4px solid var(--or);padding:10px 14px;background:#1d1a12;border-radius:6px;margin:14px 0;max-width:80ch}
+.steps{display:grid;gap:10px;counter-reset:s}
+.steps div{display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;align-items:start}
+.steps div::before{counter-increment:s;content:counter(s);width:36px;height:36px;border-radius:50%;background:var(--or);color:#111;font-weight:700;display:grid;place-items:center}
+svg text{font:600 13px "IBM Plex Sans",sans-serif;fill:var(--ink)}
+pre{overflow-x:auto;background:#07080a;border:1px solid var(--line);border-radius:10px;padding:14px;font:13.5px/1.55 ui-monospace,Menlo,monospace;color:#dfe6ee;margin:0}
+.copy{float:right;min-height:36px!important;font-size:14px!important}
+ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--dim)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav class="scroll">
+<a href="#tela">Simulador</a><a href="#pecas">Peças</a><a href="#ligacoes">Ligações</a><a href="#midi">Saída MIDI</a><a href="#caixa">Caixa</a><a href="#firmware">Firmware</a><a href="#passos">Próximos passos</a>
+</nav>
+
+<section class="band" id="tela"><div class="in hero">
+<div>
+<div class="pedal" id="pedal">
+<button class="fs" id="fsC" aria-label="Footswitch C"><span>C</span></button>
+<button class="fs" id="fsD" aria-label="Footswitch D"><span>D</span></button>
+<div class="bezel"><div class="scr" id="scr">
+<div class="row top"><button class="t" id="tC"></button><button class="t" id="tD"></button></div>
+<div class="mid"><div class="nm" id="nm"></div><div class="info"><span id="exp"></span><span id="bk"></span><span class="bpm" id="bpm"></span></div><div class="msg" id="msg"></div></div>
+<div class="row bot"><button class="t" id="tA"></button><button class="t" id="tB"></button></div>
+</div></div>
+<div class="brand">CONTROL TOUCH MIDI</div>
+<button class="fs" id="fsA" aria-label="Footswitch A"><span>A</span></button>
+<button class="fs" id="fsB" aria-label="Footswitch B"><span>B</span></button>
+</div>
+<div class="ctl">
+<button class="b" id="bDn">‹ Banco</button><button class="b" id="bUp">Banco ›</button><button class="b" id="pg">Página 1/2</button><button class="b" id="tap">TAP</button>
+</div>
+<p class="note">Bancos e efeitos de exemplo. Pise nos footswitches, toque nos quadrantes ou use as teclas A, B, C e D.</p>
+</div>
+<div>
+<h1>Control Touch MIDI 3,5"</h1>
+<p class="lead">Um controlador MIDI de 4 footswitches com a mesma placa da sua Control Touch Nano: a tela mostra o que cada pé faz, logo acima ou abaixo dele, como no MC4 Pro.</p>
+<p>O quadrante de cima fica sobre o footswitch de cima, o de baixo sob o de baixo. Ligado, o quadrante acende com a barra branca virada para o pé; desligado, fica apagado. No meio: nome do banco, pedal de expressão, banco/página e o BPM do tap.</p>
+<div class="log" id="log" aria-live="polite"></div>
+</div>
+</div></section>
+
+<section class="band alt" id="pecas"><div class="in">
+<h2>Peças: a placa você já conhece, o resto é barato</h2>
+<div class="grid" id="bom"></div>
+</div></section>
+
+<section class="band" id="ligacoes"><div class="in">
+<h2>Ligações: footswitches no conector de expansão, sem soldar na placa</h2>
+<p>Cada footswitch momentâneo (SPST, sem trava) liga um GPIO ao GND. O pull-up interno do ESP32-S3 segura o pino em 3,3 V; pisou, vai a 0 V. O pedal de expressão precisa de um pino com ADC1 (GPIO 1 a 10), porque o ADC2 não funciona junto com o rádio Bluetooth.</p>
+<div class="warn"><b>Confira antes de soldar:</b> os números abaixo são os mais comuns nas JC3248W535 que circulam, mas há revisões da placa. Abra o esquema da sua versão (vem no pacote de arquivos da Guition) ou meça com o multímetro: os pinos de tela, touch e cartão SD não podem ser usados.</div>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Função</th><th>GPIO sugerido</th><th>Conector</th><th>Observação</th></tr></thead>
+<tbody id="pins"></tbody></table></div>
+</div></section>
+
+<section class="band alt" id="midi"><div class="in">
+<h2>Saída MIDI: três caminhos, comece pelo Bluetooth que já funciona</h2>
+<div class="grid">
+<div class="card"><div class="kv">BLE MIDI</div><h3>Pronto no seu código</h3><p>A Nano já conversa com o M-VAVE Chocolate e com o Nano Cortex por Bluetooth. Para pedaleiras com BLE MIDI (ou um adaptador WIDI), basta trocar o papel: o pedal passa a ser o transmissor.</p></div>
+<div class="card"><div class="kv">TRS / DIN 5 pinos</div><h3>Para qualquer pedal com MIDI IN</h3><p>UART a 31 250 baud no GPIO 17. Dois resistores e um conector de 3,5 mm (TRS tipo A) ou DIN. Funciona com Strymon, Boss, Line 6, Neural e afins.</p></div>
+<div class="card"><div class="kv">USB MIDI</div><h3>Para computador e pedaleiras USB</h3><p>O ESP32-S3 tem USB nativo: o mesmo USB-C que atualiza a tela pode aparecer como dispositivo MIDI no computador (TinyUSB). Como host USB, para ligar uma pedaleira, precisa de alimentação separada.</p></div>
+</div>
+<h3 style="margin-top:28px">Circuito MIDI OUT a 3,3 V (norma MIDI 1.0 para 3,3 V)</h3>
+<div class="scroll"><svg id="circ" viewBox="0 0 720 190" width="720" height="190" role="img" aria-label="Circuito de saída MIDI">
+<g stroke="#9aa3ae" stroke-width="2" fill="none">
+<path d="M40 50H170"/><rect x="170" y="38" width="70" height="24" rx="3" stroke="#f5a623"/><path d="M240 50H430"/>
+<path d="M40 140H170"/><rect x="170" y="128" width="70" height="24" rx="3" stroke="#f5a623"/><path d="M240 140H430"/>
+<circle cx="520" cy="95" r="60"/><circle cx="470" cy="70" r="6" fill="#9aa3ae"/><circle cx="470" cy="120" r="6" fill="#9aa3ae"/><circle cx="520" cy="95" r="6"/>
+<path d="M430 50L464 68M430 140L464 122"/>
+<path d="M526 95H640"/>
+</g>
+<text x="20" y="44">3,3 V</text><text x="20" y="134">GPIO 17 (TX)</text>
+<text x="180" y="30">10 Ω</text><text x="180" y="120">33 Ω</text>
+<text x="280" y="44">ponta (tip) = pino 4 DIN</text><text x="280" y="134">anel (ring) = pino 5 DIN</text>
+<text x="560" y="88">corpo (sleeve)</text><text x="560" y="112">= pino 2 / GND</text>
+</svg></div>
+<p class="note">Esse é o padrão TRS tipo A. Alguns pedais usam tipo B (ponta e anel trocados): deixe uma chave ou um jumper para inverter.</p>
+</div></section>
+
+<section class="band" id="caixa"><div class="in">
+<h2>Caixa: Hammond 1590XX furada como o MC4</h2>
+<div class="grid">
+<div class="card"><div class="kv">145 × 121 mm</div><p>A 1590XX (ou genérica do mesmo tamanho, 39 mm de altura) deixa a tela no centro e os 4 footswitches nos cantos com uns 25 mm de folga para o pé. A 1590BB é menor demais: o footswitch bate na placa.</p></div>
+<div class="card"><div class="kv">Janela da tela</div><p>Recorte só a área visível do display e prenda a placa por baixo da tampa com espaçadores M2,5. Uma placa de acrílico de 2 mm por cima protege o touch, mas o toque fica um pouco mais duro; teste antes.</p></div>
+<div class="card"><div class="kv">Lateral</div><p>USB-C (energia e atualização pelo seu site), MIDI OUT TRS, entrada de expressão TRS. Alimentação de 5 V pelo USB ou um conversor 9 V → 5 V para usar a fonte da pedaleira.</p></div>
+</div>
+</div></section>
+
+<section class="band alt" id="firmware"><div class="in">
+<h2>Firmware: reaproveite a Nano 3,5" e troque o destino das mensagens</h2>
+<p>A base de tela (LVGL, driver AXS15231B, touch, NVS, Bluetooth e atualização pelo site) já está pronta no firmware da Nano. O que muda é a lógica do controlador:</p>
+<div class="grid">
+<div class="card"><h3>Banco → página → 4 botões</h3><p>Cada botão guarda nome, cor, tipo (alternar, momentâneo, mudar preset), canal e até 4 mensagens para pisar, soltar e segurar. Salvo em NVS ou num arquivo JSON no LittleFS.</p></div>
+<div class="card"><h3>Ações dos pés</h3><p>Pisar: mensagem do botão. Segurar: segunda mensagem. A+B juntos: banco anterior; C+D juntos: banco seguinte. Toque no centro da tela: trocar página.</p></div>
+<div class="card"><h3>Edição pela tela</h3><p>Segurar um quadrante abre o editor (você já tem a tela de 12 cores e renomear da Nano). Depois, um editor no navegador pelo Web Serial, no mesmo site do atualizador.</p></div>
+</div>
+<h3 style="margin-top:28px">Estrutura de um banco</h3>
+<button class="b copy" id="cp">Copiar</button>
+<div class="scroll"><pre id="code">typedef struct {
+  char     nome[12];     // "Delay"
+  uint8_t  cor;          // índice da paleta de 12 cores
+  uint8_t  tipo;         // ALTERNAR, MOMENTANEO, PRESET
+  uint8_t  canal;        // 1-16
+  uint8_t  msg_on[3];    // ex.: B0 50 7F  (CC 80 = 127)
+  uint8_t  msg_off[3];   // ex.: B0 50 00
+  uint8_t  msg_segurar[3];
+  bool     ligado;
+} botao_t;
+
+typedef struct {
+  char    nome[24];      // "Bread 'n' Butter"
+  uint8_t pc_ao_entrar;  // program change enviado ao abrir o banco (0xFF = nenhum)
+  botao_t botao[2][4];   // 2 páginas × A, B, C, D
+} banco_t;               // 128 bancos cabem com folga nos 16 MB</pre></div>
+</div></section>
+
+<section class="band" id="passos"><div class="in">
+<h2>Próximos passos</h2>
+<div class="steps">
+<div><p><b>Teste na bancada:</b> ligue 4 botões de protoboard no conector de expansão da JC3248W535 e confirme os GPIOs com um programa que só mostra na tela qual pino foi a 0 V.</p></div>
+<div><p><b>Tela:</b> copie o projeto da Nano 3,5" para uma pasta nova e troque a tela PRESET pelo layout acima (2 quadrantes em cima, faixa de informação, 2 embaixo).</p></div>
+<div><p><b>MIDI:</b> comece pela saída TRS (UART1 a 31 250 baud) e teste com um pedal que mostre a mensagem recebida; depois BLE e USB.</p></div>
+<div><p><b>Caixa:</b> fure a 1590XX, monte e leve a um ensaio.</p></div>
+<div><p><b>Site:</b> adicione o produto <code>midi-35</code> ao <code>produtos.json</code> e use o <code>adicionar_versao.py</code> como já faz com a Nano.</p></div>
+</div>
+</div></section>
+
+<script>
+{
+const P={roxo:'#8b55d6',azul:'#46a6e8',amar:'#efb93a',verde:'#12b94a',verm:'#e5262b',lar:'#ef7a1a',ciano:'#14c8c8',rosa:'#e0479e'};
+const bancos=[
+ {nome:"Bread 'n' Butter",pg:[
+  {C:['Delay',P.roxo,80],D:['Reverb',P.azul,81],A:['Boost',P.amar,82],B:['Drive',P.verde,83]},
+  {C:['Chorus',P.ciano,84],D:['Phaser',P.rosa,85],A:['Fuzz',P.lar,86],B:['Looper',P.verm,87]}]},
+ {nome:'Clean Ambient',pg:[
+  {C:['Shimmer',P.azul,80],D:['Swell',P.ciano,81],A:['Comp',P.amar,82],B:['Tremolo',P.rosa,83]},
+  {C:['Freeze',P.roxo,84],D:['Octave',P.lar,85],A:['Boost',P.amar,86],B:['Looper',P.verm,87]}]},
+ {nome:'Rock Solo',pg:[
+  {C:['Delay',P.roxo,80],D:['Wah',P.lar,81],A:['Solo',P.verm,82],B:['Drive',P.verde,83]},
+  {C:['Harmony',P.ciano,84],D:['Reverb',P.azul,85],A:['Boost',P.amar,86],B:['Mute',P.verm,87]}]}
+];
+const st={b:0,p:0,on:{},bpm:100,exp:65,taps:[]};
+const $=id=>document.getElementById(id);
+const log=$('log');
+const hex=a=>a.map(v=>v.toString(16).toUpperCase().padStart(2,'0')).join(' ');
+function send(bytes,txt){
+  const l=document.createElement('div');l.textContent=hex(bytes)+'  ·  '+txt;log.prepend(l);
+  while(log.children.length>40)log.lastChild.remove();
+  $('msg').textContent=txt;
+}
+function key(k){return st.b+'-'+st.p+'-'+k}
+function draw(){
+  const b=bancos[st.b],pg=b.pg[st.p];
+  for(const k of ['A','B','C','D']){
+    const t=$('t'+k),[n,c]=pg[k];
+    t.style.setProperty('--c',c);
+    t.innerHTML='<b></b><small>'+k+'</small>';t.append(n);
+    t.classList.toggle('on',!!st.on[key(k)]);
+    t.setAttribute('aria-pressed',!!st.on[key(k)]);
+  }
+  $('nm').textContent=b.nome;
+  $('exp').textContent='Exp1: '+st.exp+'%';
+  $('bk').textContent='B'+String(st.b+1).padStart(3,'0')+' PG'+(st.p+1);
+  $('bpm').textContent=st.bpm+' BPM';
+  $('pg').textContent='Página '+(st.p+1)+'/2';
+}
+function press(k){
+  const pg=bancos[st.b].pg[st.p],[n,,cc]=pg[k],o=!st.on[key(k)];
+  st.on[key(k)]=o;
+  send([0xB0,cc,o?127:0],n+' '+(o?'ON':'OFF')+' · CC '+cc+' = '+(o?127:0)+' · canal 1');
+  const f=$('fs'+k);f.classList.add('down');setTimeout(()=>f.classList.remove('down'),120);
+  draw();
+}
+function bank(d){
+  st.b=(st.b+d+bancos.length)%bancos.length;st.p=0;
+  send([0xC0,st.b],'Banco '+(st.b+1)+': '+bancos[st.b].nome+' · PC '+st.b+' · canal 1');draw();
+}
+for(const k of ['A','B','C','D']){$('fs'+k).addEventListener('click',()=>press(k));$('t'+k).addEventListener('click',()=>press(k))}
+$('bUp').addEventListener('click',()=>bank(1));
+$('bDn').addEventListener('click',()=>bank(-1));
+$('pg').addEventListener('click',()=>{st.p^=1;send([],'Página '+(st.p+1));draw()});
+document.querySelector('.mid').addEventListener('click',()=>{st.p^=1;send([],'Página '+(st.p+1));draw()});
+$('tap').addEventListener('click',()=>{
+  const now=performance.now();st.taps=st.taps.filter(t=>now-t<2500);st.taps.push(now);
+  if(st.taps.length>1){const d=(st.taps.at(-1)-st.taps[0])/(st.taps.length-1);st.bpm=Math.round(60000/d)}
+  send([0xB0,64,127],'TAP · CC 64 = 127 · '+st.bpm+' BPM');draw();
+});
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,textarea'))return;
+  const k=e.key.toUpperCase();if('ABCD'.includes(k)&&k.length===1)press(k);
+});
+setInterval(()=>{st.exp=Math.max(0,Math.min(100,st.exp+Math.round(Math.random()*6-3)));$('exp').textContent='Exp1: '+st.exp+'%'},1500);
+draw();send([0xC0,0],"Banco 1: Bread 'n' Butter · PC 0 · canal 1");
+
+const bom=[
+ ['1×','Guition JC3248W535','A mesma da Nano 3,5": ESP32-S3, 16 MB, tela 480×320 com touch.'],
+ ['4×','Footswitch momentâneo SPST','Sem trava (soft-touch), 12 mm. Os de trava não servem.'],
+ ['1×','Caixa 1590XX','145 × 121 × 39 mm, alumínio, pintada de preto.'],
+ ['2×','Jack TRS 3,5 mm ou 6,35 mm','Um para MIDI OUT, um para o pedal de expressão.'],
+ ['2×','Resistores 10 Ω e 33 Ω','Saída MIDI a 3,3 V. Mais 1 resistor de 10 kΩ para o pedal de expressão.'],
+ ['1×','Conector JST 1.25 mm 8 vias','Para ligar no conector de expansão sem soldar na placa.'],
+ ['1×','Conversor 9 V → 5 V (opcional)','Para usar a fonte da pedaleira em vez do USB.'],
+ ['4×','Espaçadores M2,5','Prendem a placa por baixo da tampa.']];
+$('bom').innerHTML=bom.map(r=>'<div class="card"><div class="kv">'+r[0]+'</div><h3>'+r[1]+'</h3><p>'+r[2]+'</p></div>').join('');
+
+const pins=[
+ ['Footswitch A','GPIO 5','Expansão','Pull-up interno; também tem ADC1 se precisar trocar'],
+ ['Footswitch B','GPIO 6','Expansão','Pull-up interno'],
+ ['Footswitch C','GPIO 15','Expansão','Pull-up interno'],
+ ['Footswitch D','GPIO 16','Expansão','Pull-up interno'],
+ ['Pedal de expressão','GPIO 7','Expansão','ADC1; ligar o cursor do pedal (anel do TRS), 3,3 V na ponta'],
+ ['MIDI OUT (TX)','GPIO 17','I2C / extra','UART1 a 31 250 baud, com resistor de 33 Ω'],
+ ['Livre','GPIO 18','I2C / extra','LED, segundo pedal de expressão ou MIDI IN'],
+ ['Energia','5 V / GND','USB-C ou P1','Todos os footswitches vão ao GND comum']];
+$('pins').innerHTML=pins.map(r=>'<tr><td>'+r[0]+'</td><td class="pin">'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('');
+
+$('cp').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText($('code').textContent);$('cp').textContent='Copiado'}catch(e){$('cp').textContent='Selecione e copie'}
+  setTimeout(()=>$('cp').textContent='Copiar',1800);
+});
+}
+</script>
+</body>
+</html>
