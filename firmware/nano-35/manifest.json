@@ -15,8 +15,35 @@
     "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
   ],
   "dica": "Se a porta não aparecer ou a conexão falhar: tire e coloque o cabo USB de novo e clique em Conectar.",
-  "atual": "1.4",
+  "atual": "1.5",
   "versoes": [
+    {
+      "versao": "1.5",
+      "data": "2026-12-11",
+      "notas": [
+        "Dois toques rápidos na bolinha verde (entre o TAP e o afinador) escondem ou mostram a bolinha; a escolha fica salva."
+      ],
+      "partes": [
+        {
+          "arquivo": "1.5/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "95ad02814bd2747677ee2683f1536e95b3ad7b78083492db2793a3bc26f9391e"
+        },
+        {
+          "arquivo": "1.5/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "903dec3b501cf1a12632c562aa6e44d55365c0e34b5ff8aedc389c94a5a1cabe"
+        },
+        {
+          "arquivo": "1.5/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 2236208,
+          "sha256": "fee9688ca14a3238fa9edb7aa39dd0c9b46de5409096509abbe0109fe5e02377"
+        }
+      ]
+    },
     {
       "versao": "1.4",
       "data": "2026-12-11",
