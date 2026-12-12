@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Touch MIDI 3,5"</title>
-<meta name="claude:search" content="Projeto de um pedal controlador MIDI com tela touch de 3,5 polegadas e quatro footswitches nos cantos, com simulador interativo da tela. Clique nos footswitches ou nos quadrantes para ligar efeitos e ver a mensagem MIDI enviada. Inclui lista de peças, ligações dos pinos, circuito de saída MIDI, caixa e plano de firmware. Parecido com controladores MIDI de pedalboard com tela colorida.">
+<meta name="claude:search" content="Projeto de um pedal controlador MIDI com tela touch de 3,5 polegadas e quatro footswitches nos cantos, com simulador interativo da tela. Clique nos footswitches ou nos quadrantes para ligar efeitos e ver a mensagem MIDI enviada. Saídas MIDI (DIN, TRS, USB, Bluetooth) e portas de pedal que imitam footswitch e pedal de expressão para pedaleiras sem MIDI. Inclui lista de peças, ligações dos pinos, circuitos, caixa e plano de firmware. Parecido com controladores MIDI de pedalboard com tela colorida.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -85,7 +85,7 @@ ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
 </head>
 <body>
 <nav class="scroll">
-<a href="#tela">Simulador</a><a href="#pecas">Peças</a><a href="#ligacoes">Ligações</a><a href="#midi">Saída MIDI</a><a href="#caixa">Caixa</a><a href="#firmware">Firmware</a><a href="#passos">Próximos passos</a>
+<a href="#tela">Simulador</a><a href="#pecas">Peças</a><a href="#ligacoes">Ligações</a><a href="#midi">Saídas</a><a href="#caixa">Caixa</a><a href="#firmware">Firmware</a><a href="#passos">Próximos passos</a>
 </nav>
 
 <section class="band" id="tela"><div class="in hero">
@@ -109,8 +109,8 @@ ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
 </div>
 <div>
 <h1>Control Touch MIDI 3,5"</h1>
-<p class="lead">Um controlador MIDI de 4 footswitches com a mesma placa da sua Control Touch Nano: a tela mostra o que cada pé faz, logo acima ou abaixo dele, como no MC4 Pro.</p>
-<p>O quadrante de cima fica sobre o footswitch de cima, o de baixo sob o de baixo. Ligado, o quadrante acende com a barra branca virada para o pé; desligado, fica apagado. No meio: nome do banco, pedal de expressão, banco/página e o BPM do tap.</p>
+<p class="lead">Um controlador de 4 footswitches para qualquer pedaleira: manda MIDI para quem tem MIDI e, para quem só aceita pedal externo, faz o papel de footswitch e de pedal de expressão. Mesma placa da sua Control Touch Nano.</p>
+<p>O quadrante de cima fica sobre o footswitch de cima, o de baixo sob o de baixo. Ligado, o quadrante acende com a barra branca virada para o pé; desligado, fica apagado. No meio: nome do banco, pedal de expressão, banco/página e o BPM do tap. O banco 2 do exemplo usa as portas de pedal em vez de MIDI.</p>
 <div class="log" id="log" aria-live="polite"></div>
 </div>
 </div></section>
@@ -121,8 +121,8 @@ ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
 </div></section>
 
 <section class="band" id="ligacoes"><div class="in">
-<h2>Ligações: footswitches no conector de expansão, sem soldar na placa</h2>
-<p>Cada footswitch momentâneo (SPST, sem trava) liga um GPIO ao GND. O pull-up interno do ESP32-S3 segura o pino em 3,3 V; pisou, vai a 0 V. O pedal de expressão precisa de um pino com ADC1 (GPIO 1 a 10), porque o ADC2 não funciona junto com o rádio Bluetooth.</p>
+<h2>Ligações: um expansor I2C resolve a falta de pinos</h2>
+<p>A JC3248W535 deixa só uns 8 GPIOs livres, e o pedal universal precisa de bem mais: 4 footswitches, 4 chaves de saída de pedal, 2 saídas de expressão, MIDI IN e OUT. Por isso footswitches e chaves vão para um MCP23017 (16 pinos por I2C, com interrupção para não perder pisada) e as saídas de expressão para um potenciômetro digital MCP4661 no mesmo barramento. Sobram pinos diretos para MIDI e para as entradas de expressão, que precisam de ADC1 (GPIO 1 a 10): o ADC2 não funciona junto com o Bluetooth.</p>
 <div class="warn"><b>Confira antes de soldar:</b> os números abaixo são os mais comuns nas JC3248W535 que circulam, mas há revisões da placa. Abra o esquema da sua versão (vem no pacote de arquivos da Guition) ou meça com o multímetro: os pinos de tela, touch e cartão SD não podem ser usados.</div>
 <div class="scroll"><table class="stack">
 <thead><tr><th>Função</th><th>GPIO sugerido</th><th>Conector</th><th>Observação</th></tr></thead>
@@ -130,12 +130,23 @@ ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
 </div></section>
 
 <section class="band alt" id="midi"><div class="in">
-<h2>Saída MIDI: três caminhos, comece pelo Bluetooth que já funciona</h2>
+<h2>Saídas: MIDI para quem tem MIDI, porta de pedal para quem não tem</h2>
 <div class="grid">
-<div class="card"><div class="kv">BLE MIDI</div><h3>Pronto no seu código</h3><p>A Nano já conversa com o M-VAVE Chocolate e com o Nano Cortex por Bluetooth. Para pedaleiras com BLE MIDI (ou um adaptador WIDI), basta trocar o papel: o pedal passa a ser o transmissor.</p></div>
-<div class="card"><div class="kv">TRS / DIN 5 pinos</div><h3>Para qualquer pedal com MIDI IN</h3><p>UART a 31 250 baud no GPIO 17. Dois resistores e um conector de 3,5 mm (TRS tipo A) ou DIN. Funciona com Strymon, Boss, Line 6, Neural e afins.</p></div>
-<div class="card"><div class="kv">USB MIDI</div><h3>Para computador e pedaleiras USB</h3><p>O ESP32-S3 tem USB nativo: o mesmo USB-C que atualiza a tela pode aparecer como dispositivo MIDI no computador (TinyUSB). Como host USB, para ligar uma pedaleira, precisa de alimentação separada.</p></div>
+<div class="card"><div class="kv">MIDI DIN + TRS</div><h3>Pedaleiras com MIDI IN</h3><p>DIN de 5 pinos e TRS de 3,5 mm na mesma UART (31 250 baud). O TRS tem tipo A e tipo B escolhidos no menu, por uma chave analógica. MIDI IN com optoacoplador 6N138 para receber clock e trocas de preset da pedaleira.</p></div>
+<div class="card"><div class="kv">USB MIDI</div><h3>Computador e pedaleiras USB</h3><p>O USB-C nativo do ESP32-S3 aparece como dispositivo MIDI no computador (TinyUSB), sem driver. Como host, para pedaleiras que só têm MIDI por USB (várias multiefeitos baratas), fica para uma segunda versão: precisa fornecer 5 V à pedaleira.</p></div>
+<div class="card"><div class="kv">BLE MIDI</div><h3>Sem fio</h3><p>Pedaleiras com Bluetooth MIDI ou com adaptador (WIDI e afins). Você já tem a parte de Bluetooth funcionando na Nano.</p></div>
+<div class="card"><div class="kv">2 portas de pedal</div><h3>Pedaleiras sem MIDI</h3><p>Dois jacks TRS de 6,35 mm. Cada um, pelo menu, vira <b>footswitch</b> (ponta e anel fechados por chaves isoladas, como um footswitch duplo), <b>saída de expressão</b> (potenciômetro digital de 10 kΩ) ou <b>entrada</b> para mais um pedal.</p></div>
 </div>
+<h3 style="margin-top:28px">O que cada porta de pedal faz</h3>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Modo</th><th>Circuito</th><th>Serve para</th></tr></thead>
+<tbody>
+<tr><td>Footswitch</td><td>2 relés de estado sólido AQY212 (ponta→corpo e anel→corpo), sem ligação elétrica com o pedal</td><td>Tap, troca de patch, liga/desliga de pedaleiras que aceitam footswitch externo. Pisada curta, trava ou pulso, normalmente aberto ou fechado: tudo no menu.</td></tr>
+<tr><td>Expressão</td><td>MCP4661 (10 kΩ, 257 passos): a pedaleira alimenta a ponta, o cursor vai ao anel</td><td>Volume, wah ou qualquer parâmetro vindo do pedal de expressão ligado no controlador ou de rampas automáticas.</td></tr>
+<tr><td>Entrada</td><td>Ligada a um ADC1 por chave analógica</td><td>Segundo pedal de expressão ou footswitch duplo extra.</td></tr>
+</tbody></table></div>
+<p class="note">Cada pedaleira tem sua polaridade e resistência de pedal (algumas usam 25 ou 50 kΩ): por isso o modo, a polaridade e a faixa ficam no menu, e o perfil de cada aparelho é salvo.</p>
+<div class="warn"><b>Limite da saída de expressão:</b> o potenciômetro digital só aceita tensões entre 0 V e a alimentação dele (alimente o MCP4661 com 5 V) e precisa do terra em comum com a pedaleira. Quase todas mandam 3,3 V ou 5 V na ponta, o que funciona; meça a sua antes de ligar.</div>
 <h3 style="margin-top:28px">Circuito MIDI OUT a 3,3 V (norma MIDI 1.0 para 3,3 V)</h3>
 <div class="scroll"><svg id="circ" viewBox="0 0 720 190" width="720" height="190" role="img" aria-label="Circuito de saída MIDI">
 <g stroke="#9aa3ae" stroke-width="2" fill="none">
@@ -156,9 +167,9 @@ ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
 <section class="band" id="caixa"><div class="in">
 <h2>Caixa: Hammond 1590XX furada como o MC4</h2>
 <div class="grid">
-<div class="card"><div class="kv">145 × 121 mm</div><p>A 1590XX (ou genérica do mesmo tamanho, 39 mm de altura) deixa a tela no centro e os 4 footswitches nos cantos com uns 25 mm de folga para o pé. A 1590BB é menor demais: o footswitch bate na placa.</p></div>
+<div class="card"><div class="kv">145 × 121 mm</div><p>A 1590XX (ou genérica do mesmo tamanho, 39 mm de altura; a 1590DD se quiser os 6 jacks com folga) deixa a tela no centro e os 4 footswitches nos cantos com uns 25 mm de folga para o pé. A 1590BB é menor demais: o footswitch bate na placa.</p></div>
 <div class="card"><div class="kv">Janela da tela</div><p>Recorte só a área visível do display e prenda a placa por baixo da tampa com espaçadores M2,5. Uma placa de acrílico de 2 mm por cima protege o touch, mas o toque fica um pouco mais duro; teste antes.</p></div>
-<div class="card"><div class="kv">Lateral</div><p>USB-C (energia e atualização pelo seu site), MIDI OUT TRS, entrada de expressão TRS. Alimentação de 5 V pelo USB ou um conversor 9 V → 5 V para usar a fonte da pedaleira.</p></div>
+<div class="card"><div class="kv">Traseira</div><p>USB-C (energia, USB MIDI e atualização pelo seu site), MIDI IN e OUT (DIN), MIDI TRS, porta de pedal 1 e 2, entrada de expressão e 9 V. Alimentação de 5 V pelo USB ou um conversor 9 V → 5 V para usar a fonte da pedaleira.</p></div>
 </div>
 </div></section>
 
@@ -166,26 +177,40 @@ ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
 <h2>Firmware: reaproveite a Nano 3,5" e troque o destino das mensagens</h2>
 <p>A base de tela (LVGL, driver AXS15231B, touch, NVS, Bluetooth e atualização pelo site) já está pronta no firmware da Nano. O que muda é a lógica do controlador:</p>
 <div class="grid">
-<div class="card"><h3>Banco → página → 4 botões</h3><p>Cada botão guarda nome, cor, tipo (alternar, momentâneo, mudar preset), canal e até 4 mensagens para pisar, soltar e segurar. Salvo em NVS ou num arquivo JSON no LittleFS.</p></div>
+<div class="card"><h3>Banco → página → 4 botões</h3><p>Cada botão guarda nome, cor, tipo (alternar, momentâneo, mudar preset) e até 4 ações para pisar, soltar e segurar. Uma ação é PC, CC, nota, clock/tap, porta de pedal (ponta, anel, ambos) ou rampa de expressão.</p></div>
+<div class="card"><h3>Dispositivos</h3><p>Você cadastra cada pedaleira uma vez: nome, por onde ela recebe (DIN, TRS A/B, USB, BLE ou porta de pedal) e canal. Os botões apontam para o dispositivo, então trocar de pedaleira é mudar um cadastro, não 128 bancos.</p></div>
 <div class="card"><h3>Ações dos pés</h3><p>Pisar: mensagem do botão. Segurar: segunda mensagem. A+B juntos: banco anterior; C+D juntos: banco seguinte. Toque no centro da tela: trocar página.</p></div>
 <div class="card"><h3>Edição pela tela</h3><p>Segurar um quadrante abre o editor (você já tem a tela de 12 cores e renomear da Nano). Depois, um editor no navegador pelo Web Serial, no mesmo site do atualizador.</p></div>
 </div>
 <h3 style="margin-top:28px">Estrutura de um banco</h3>
 <button class="b copy" id="cp">Copiar</button>
-<div class="scroll"><pre id="code">typedef struct {
+<div class="scroll"><pre id="code">typedef enum { SAI_DIN_TRS, SAI_USB, SAI_BLE, SAI_PORTA1, SAI_PORTA2 } saida_t;
+typedef enum { AC_PC, AC_CC, AC_NOTA, AC_TAP, AC_PONTA, AC_ANEL, AC_PONTA_ANEL, AC_RAMPA } tipo_acao_t;
+
+typedef struct {
+  char     nome[16];     // "Pedaleira"
+  saida_t  saida;
+  uint8_t  canal;        // 1-16 (ignorado nas portas de pedal)
+  uint8_t  trs_tipo_b;   // TRS tipo A ou B
+} dispositivo_t;
+
+typedef struct {
+  uint8_t  disp;         // índice do dispositivo
+  uint8_t  tipo;         // tipo_acao_t
+  uint8_t  num, val;     // CC 80 = 127, PC 5, ou duração do pulso em 10 ms
+} acao_t;
+
+typedef struct {
   char     nome[12];     // "Delay"
   uint8_t  cor;          // índice da paleta de 12 cores
-  uint8_t  tipo;         // ALTERNAR, MOMENTANEO, PRESET
-  uint8_t  canal;        // 1-16
-  uint8_t  msg_on[3];    // ex.: B0 50 7F  (CC 80 = 127)
-  uint8_t  msg_off[3];   // ex.: B0 50 00
-  uint8_t  msg_segurar[3];
+  uint8_t  modo;         // ALTERNAR, MOMENTANEO, PRESET
+  acao_t   ligar[2], desligar[2], segurar[2];
   bool     ligado;
 } botao_t;
 
 typedef struct {
   char    nome[24];      // "Bread 'n' Butter"
-  uint8_t pc_ao_entrar;  // program change enviado ao abrir o banco (0xFF = nenhum)
+  acao_t  ao_entrar[4];  // enviadas ao abrir o banco
   botao_t botao[2][4];   // 2 páginas × A, B, C, D
 } banco_t;               // 128 bancos cabem com folga nos 16 MB</pre></div>
 </div></section>
@@ -193,9 +218,10 @@ typedef struct {
 <section class="band" id="passos"><div class="in">
 <h2>Próximos passos</h2>
 <div class="steps">
-<div><p><b>Teste na bancada:</b> ligue 4 botões de protoboard no conector de expansão da JC3248W535 e confirme os GPIOs com um programa que só mostra na tela qual pino foi a 0 V.</p></div>
+<div><p><b>Teste na bancada:</b> ligue o MCP23017 e 4 botões de protoboard no conector de expansão da JC3248W535 e confirme os GPIOs com um programa que só mostra na tela qual botão foi pisado.</p></div>
 <div><p><b>Tela:</b> copie o projeto da Nano 3,5" para uma pasta nova e troque a tela PRESET pelo layout acima (2 quadrantes em cima, faixa de informação, 2 embaixo).</p></div>
-<div><p><b>MIDI:</b> comece pela saída TRS (UART1 a 31 250 baud) e teste com um pedal que mostre a mensagem recebida; depois BLE e USB.</p></div>
+<div><p><b>MIDI:</b> comece pela saída TRS/DIN (UART1 a 31 250 baud) e teste com uma pedaleira que mostre a mensagem recebida; depois USB e BLE.</p></div>
+<div><p><b>Portas de pedal:</b> monte uma porta (2 AQY212 + MCP4661) na protoboard e teste com uma pedaleira que tenha entrada de footswitch e de expressão.</p></div>
 <div><p><b>Caixa:</b> fure a 1590XX, monte e leve a um ensaio.</p></div>
 <div><p><b>Site:</b> adicione o produto <code>midi-35</code> ao <code>produtos.json</code> e use o <code>adicionar_versao.py</code> como já faz com a Nano.</p></div>
 </div>
@@ -204,23 +230,24 @@ typedef struct {
 <script>
 {
 const P={roxo:'#8b55d6',azul:'#46a6e8',amar:'#efb93a',verde:'#12b94a',verm:'#e5262b',lar:'#ef7a1a',ciano:'#14c8c8',rosa:'#e0479e'};
+const cc=(n)=>({t:'cc',n}),aux=(p,w)=>({t:'aux',p,w});
 const bancos=[
- {nome:"Bread 'n' Butter",pg:[
-  {C:['Delay',P.roxo,80],D:['Reverb',P.azul,81],A:['Boost',P.amar,82],B:['Drive',P.verde,83]},
-  {C:['Chorus',P.ciano,84],D:['Phaser',P.rosa,85],A:['Fuzz',P.lar,86],B:['Looper',P.verm,87]}]},
- {nome:'Clean Ambient',pg:[
-  {C:['Shimmer',P.azul,80],D:['Swell',P.ciano,81],A:['Comp',P.amar,82],B:['Tremolo',P.rosa,83]},
-  {C:['Freeze',P.roxo,84],D:['Octave',P.lar,85],A:['Boost',P.amar,86],B:['Looper',P.verm,87]}]},
- {nome:'Rock Solo',pg:[
-  {C:['Delay',P.roxo,80],D:['Wah',P.lar,81],A:['Solo',P.verm,82],B:['Drive',P.verde,83]},
-  {C:['Harmony',P.ciano,84],D:['Reverb',P.azul,85],A:['Boost',P.amar,86],B:['Mute',P.verm,87]}]}
+ {nome:"Bread 'n' Butter",pc:0,pg:[
+  {C:['Delay',P.roxo,cc(80)],D:['Reverb',P.azul,cc(81)],A:['Boost',P.amar,cc(82)],B:['Drive',P.verde,cc(83)]},
+  {C:['Chorus',P.ciano,cc(84)],D:['Phaser',P.rosa,cc(85)],A:['Fuzz',P.lar,cc(86)],B:['Looper',P.verm,cc(87)]}]},
+ {nome:'Pedaleira sem MIDI',pg:[
+  {C:['Patch ‹',P.roxo,aux(1,'ponta')],D:['Patch ›',P.azul,aux(1,'anel')],A:['Tap',P.amar,aux(2,'ponta')],B:['Tuner',P.verde,aux(2,'anel')]},
+  {C:['Bank ‹',P.ciano,aux(1,'ponta')],D:['Bank ›',P.rosa,aux(1,'anel')],A:['Ctl 1',P.lar,aux(2,'ponta')],B:['Ctl 2',P.verm,aux(2,'anel')]}]},
+ {nome:'Rock Solo',pc:2,pg:[
+  {C:['Delay',P.roxo,cc(80)],D:['Wah',P.lar,cc(81)],A:['Solo',P.verm,cc(82)],B:['Drive',P.verde,cc(83)]},
+  {C:['Harmony',P.ciano,cc(84)],D:['Reverb',P.azul,cc(85)],A:['Boost',P.amar,cc(86)],B:['Mute',P.verm,cc(87)]}]}
 ];
 const st={b:0,p:0,on:{},bpm:100,exp:65,taps:[]};
 const $=id=>document.getElementById(id);
 const log=$('log');
 const hex=a=>a.map(v=>v.toString(16).toUpperCase().padStart(2,'0')).join(' ');
 function send(bytes,txt){
-  const l=document.createElement('div');l.textContent=hex(bytes)+'  ·  '+txt;log.prepend(l);
+  const l=document.createElement('div');l.textContent=(bytes.length?hex(bytes)+'  ·  ':'')+txt;log.prepend(l);
   while(log.children.length>40)log.lastChild.remove();
   $('msg').textContent=txt;
 }
@@ -241,15 +268,17 @@ function draw(){
   $('pg').textContent='Página '+(st.p+1)+'/2';
 }
 function press(k){
-  const pg=bancos[st.b].pg[st.p],[n,,cc]=pg[k],o=!st.on[key(k)];
+  const pg=bancos[st.b].pg[st.p],[n,,a]=pg[k],o=!st.on[key(k)];
   st.on[key(k)]=o;
-  send([0xB0,cc,o?127:0],n+' '+(o?'ON':'OFF')+' · CC '+cc+' = '+(o?127:0)+' · canal 1');
+  if(a.t==='cc')send([0xB0,a.n,o?127:0],n+' '+(o?'ON':'OFF')+' · CC '+a.n+' = '+(o?127:0)+' · canal 1');
+  else{send([],n+' · porta '+a.p+': '+a.w+' fechada por 100 ms');st.on[key(k)]=false;setTimeout(()=>{st.on[key(k)]=false;draw()},150);st.on[key(k)]=true}
   const f=$('fs'+k);f.classList.add('down');setTimeout(()=>f.classList.remove('down'),120);
   draw();
 }
 function bank(d){
-  st.b=(st.b+d+bancos.length)%bancos.length;st.p=0;
-  send([0xC0,st.b],'Banco '+(st.b+1)+': '+bancos[st.b].nome+' · PC '+st.b+' · canal 1');draw();
+  st.b=(st.b+d+bancos.length)%bancos.length;st.p=0;const bb=bancos[st.b];
+  if(bb.pc!=null)send([0xC0,bb.pc],'Banco '+(st.b+1)+': '+bb.nome+' · PC '+bb.pc+' · canal 1');
+  else send([],'Banco '+(st.b+1)+': '+bb.nome+' · portas de pedal');draw();
 }
 for(const k of ['A','B','C','D']){$('fs'+k).addEventListener('click',()=>press(k));$('t'+k).addEventListener('click',()=>press(k))}
 $('bUp').addEventListener('click',()=>bank(1));
@@ -271,23 +300,29 @@ draw();send([0xC0,0],"Banco 1: Bread 'n' Butter · PC 0 · canal 1");
 const bom=[
  ['1×','Guition JC3248W535','A mesma da Nano 3,5": ESP32-S3, 16 MB, tela 480×320 com touch.'],
  ['4×','Footswitch momentâneo SPST','Sem trava (soft-touch), 12 mm. Os de trava não servem.'],
- ['1×','Caixa 1590XX','145 × 121 × 39 mm, alumínio, pintada de preto.'],
- ['2×','Jack TRS 3,5 mm ou 6,35 mm','Um para MIDI OUT, um para o pedal de expressão.'],
- ['2×','Resistores 10 Ω e 33 Ω','Saída MIDI a 3,3 V. Mais 1 resistor de 10 kΩ para o pedal de expressão.'],
- ['1×','Conector JST 1.25 mm 8 vias','Para ligar no conector de expansão sem soldar na placa.'],
- ['1×','Conversor 9 V → 5 V (opcional)','Para usar a fonte da pedaleira em vez do USB.'],
- ['4×','Espaçadores M2,5','Prendem a placa por baixo da tampa.']];
+ ['1×','MCP23017','Expansor de 16 pinos por I2C: footswitches, chaves das portas e LEDs.'],
+ ['1×','MCP4661-103','Potenciômetro digital duplo de 10 kΩ por I2C: as duas saídas de expressão.'],
+ ['4×','AQY212 (relé de estado sólido)','Fecham ponta e anel das portas de pedal sem ligar o terra das duas pedaleiras.'],
+ ['1×','6N138','Optoacoplador da entrada MIDI IN.'],
+ ['2×','DIN 5 pinos fêmea','MIDI IN e MIDI OUT.'],
+ ['4×','Jack TRS','MIDI TRS 3,5 mm, portas de pedal 1 e 2 e entrada de expressão (6,35 mm).'],
+ ['1×','Caixa 1590XX ou 1590DD','Alumínio, pintada de preto.'],
+ ['1×','Conversor 9 V → 5 V','Para usar a fonte da pedaleira (centro negativo) em vez do USB.'],
+ ['—','Resistores e capacitores','10 Ω e 33 Ω (MIDI OUT), 220 Ω e 4,7 kΩ (MIDI IN), 470 Ω (AQY212), 100 nF de desacoplamento.']];
 $('bom').innerHTML=bom.map(r=>'<div class="card"><div class="kv">'+r[0]+'</div><h3>'+r[1]+'</h3><p>'+r[2]+'</p></div>').join('');
 
 const pins=[
- ['Footswitch A','GPIO 5','Expansão','Pull-up interno; também tem ADC1 se precisar trocar'],
- ['Footswitch B','GPIO 6','Expansão','Pull-up interno'],
- ['Footswitch C','GPIO 15','Expansão','Pull-up interno'],
- ['Footswitch D','GPIO 16','Expansão','Pull-up interno'],
- ['Pedal de expressão','GPIO 7','Expansão','ADC1; ligar o cursor do pedal (anel do TRS), 3,3 V na ponta'],
- ['MIDI OUT (TX)','GPIO 17','I2C / extra','UART1 a 31 250 baud, com resistor de 33 Ω'],
- ['Livre','GPIO 18','I2C / extra','LED, segundo pedal de expressão ou MIDI IN'],
- ['Energia','5 V / GND','USB-C ou P1','Todos os footswitches vão ao GND comum']];
+ ['I2C SDA','GPIO 15','Expansão','MCP23017 e MCP4661; pull-up de 4,7 kΩ'],
+ ['I2C SCL','GPIO 16','Expansão','Mesmo barramento, 400 kHz'],
+ ['Interrupção do MCP23017','GPIO 7','Expansão','Avisa na hora que um footswitch mudou'],
+ ['Expressão entrada 1','GPIO 5','Expansão','ADC1; 3,3 V na ponta, cursor no anel'],
+ ['Expressão entrada 2 / porta','GPIO 6','Expansão','ADC1; usado quando a porta 2 está em modo entrada'],
+ ['MIDI OUT (TX)','GPIO 17','I2C / extra','UART1 a 31 250 baud: DIN e TRS em paralelo, com seus resistores'],
+ ['MIDI IN (RX)','GPIO 18','I2C / extra','Saída do 6N138'],
+ ['Footswitches A–D','GPA0–GPA3','MCP23017','Pull-up interno do MCP'],
+ ['Chaves das portas','GPB0–GPB3','MCP23017','Ponta e anel das portas 1 e 2 (AQY212)'],
+ ['TRS tipo A/B, LEDs','GPB4–GPB7','MCP23017','Chave analógica e indicadores'],
+ ['Energia','5 V / GND','USB-C ou P1','GND comum; as portas de pedal ficam isoladas pelos AQY212']];
 $('pins').innerHTML=pins.map(r=>'<tr><td>'+r[0]+'</td><td class="pin">'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('');
 
 $('cp').addEventListener('click',async()=>{
