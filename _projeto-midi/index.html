@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Control Touch MIDI 3,5"</title>
-<meta name="claude:search" content="Projeto de um pedal controlador MIDI com tela touch de 3,5 polegadas e quatro footswitches nos cantos, com simulador interativo da tela. Clique nos footswitches ou nos quadrantes para ligar efeitos e ver a mensagem MIDI enviada. Saídas MIDI (DIN, TRS, USB, Bluetooth) e portas de pedal que imitam footswitch e pedal de expressão para pedaleiras sem MIDI. Inclui lista de peças, ligações dos pinos, circuitos, caixa e plano de firmware. Parecido com controladores MIDI de pedalboard com tela colorida.">
+<meta name="claude:search" content="Projeto de um pedal controlador MIDI com tela touch de 3,5 polegadas e quatro footswitches nos cantos, com simulador interativo da tela. Clique nos footswitches ou nos quadrantes para ligar efeitos e ver a mensagem MIDI enviada. Saídas MIDI (DIN, TRS, USB, Bluetooth) e portas de pedal que imitam footswitch e pedal de expressão para pedaleiras sem MIDI. Inclui lista de peças, ligações dos pinos, circuitos, chassi impresso em 3D e plano de firmware. Parecido com controladores MIDI de pedalboard com tela colorida.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -69,6 +69,8 @@ button.b:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 th{color:var(--dim);font-weight:600}
+tr.g td{background:#1d2128;color:var(--or);font-weight:700;padding-top:14px}
+@media(max-width:600px){.stack tr.g{display:block}.stack tr.g td{padding-inline-start:10px}.stack tr.g td::before{content:none}}
 td.pin{font-weight:700;color:var(--or);white-space:nowrap}
 .warn{border-left:4px solid var(--or);padding:10px 14px;background:#1d1a12;border-radius:6px;margin:14px 0;max-width:80ch}
 .steps{display:grid;gap:10px;counter-reset:s}
@@ -85,7 +87,7 @@ ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
 </head>
 <body>
 <nav class="scroll">
-<a href="#tela">Simulador</a><a href="#pecas">Peças</a><a href="#ligacoes">Ligações</a><a href="#midi">Saídas</a><a href="#caixa">Caixa</a><a href="#firmware">Firmware</a><a href="#passos">Próximos passos</a>
+<a href="#tela">Simulador</a><a href="#pecas">Lista de compras</a><a href="#ligacoes">Ligações</a><a href="#midi">Saídas</a><a href="#caixa">Chassi 3D</a><a href="#firmware">Firmware</a><a href="#passos">Próximos passos</a>
 </nav>
 
 <section class="band" id="tela"><div class="in hero">
@@ -116,8 +118,11 @@ ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
 </div></section>
 
 <section class="band alt" id="pecas"><div class="in">
-<h2>Peças: a placa você já conhece, o resto é barato</h2>
-<div class="grid" id="bom"></div>
+<h2>Lista de compras: tudo o que vai dentro do chassi impresso</h2>
+<p>Agrupado por parte do circuito. Os números de peça são os que procurar no AliExpress, Mercado Livre ou lojas de eletrônica; equivalentes servem quando indicado.</p>
+<div class="scroll"><table class="stack">
+<thead><tr><th>Qtd.</th><th>Peça</th><th>Detalhe para comprar certo</th></tr></thead>
+<tbody id="bom"></tbody></table></div>
 </div></section>
 
 <section class="band" id="ligacoes"><div class="in">
@@ -132,10 +137,10 @@ ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
 <section class="band alt" id="midi"><div class="in">
 <h2>Saídas: MIDI para quem tem MIDI, porta de pedal para quem não tem</h2>
 <div class="grid">
-<div class="card"><div class="kv">MIDI DIN + TRS</div><h3>Pedaleiras com MIDI IN</h3><p>DIN de 5 pinos e TRS de 3,5 mm na mesma UART (31 250 baud). O TRS tem tipo A e tipo B escolhidos no menu, por uma chave analógica. MIDI IN com optoacoplador 6N138 para receber clock e trocas de preset da pedaleira.</p></div>
+<div class="card"><div class="kv">MIDI DIN + TRS</div><h3>Pedaleiras com MIDI IN</h3><p>DIN de 5 pinos e TRS de 3,5 mm na mesma UART (31 250 baud). O TRS troca entre tipo A e tipo B por uma mini chave na traseira. MIDI IN com optoacoplador 6N138 para receber clock e trocas de preset da pedaleira.</p></div>
 <div class="card"><div class="kv">USB MIDI</div><h3>Computador e pedaleiras USB</h3><p>O USB-C nativo do ESP32-S3 aparece como dispositivo MIDI no computador (TinyUSB), sem driver. Como host, para pedaleiras que só têm MIDI por USB (várias multiefeitos baratas), fica para uma segunda versão: precisa fornecer 5 V à pedaleira.</p></div>
 <div class="card"><div class="kv">BLE MIDI</div><h3>Sem fio</h3><p>Pedaleiras com Bluetooth MIDI ou com adaptador (WIDI e afins). Você já tem a parte de Bluetooth funcionando na Nano.</p></div>
-<div class="card"><div class="kv">2 portas de pedal</div><h3>Pedaleiras sem MIDI</h3><p>Dois jacks TRS de 6,35 mm. Cada um, pelo menu, vira <b>footswitch</b> (ponta e anel fechados por chaves isoladas, como um footswitch duplo), <b>saída de expressão</b> (potenciômetro digital de 10 kΩ) ou <b>entrada</b> para mais um pedal.</p></div>
+<div class="card"><div class="kv">2 portas de pedal</div><h3>Pedaleiras sem MIDI</h3><p>Dois jacks TRS de 6,35 mm. Cada um, pelo menu, vira <b>footswitch</b> (ponta e anel fechados por chaves isoladas, como um footswitch duplo) ou <b>saída de expressão</b> (potenciômetro digital de 10 kΩ). Mais 2 jacks só de entrada recebem seus pedais de expressão.</p></div>
 </div>
 <h3 style="margin-top:28px">O que cada porta de pedal faz</h3>
 <div class="scroll"><table class="stack">
@@ -143,7 +148,7 @@ ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
 <tbody>
 <tr><td>Footswitch</td><td>2 relés de estado sólido AQY212 (ponta→corpo e anel→corpo), sem ligação elétrica com o pedal</td><td>Tap, troca de patch, liga/desliga de pedaleiras que aceitam footswitch externo. Pisada curta, trava ou pulso, normalmente aberto ou fechado: tudo no menu.</td></tr>
 <tr><td>Expressão</td><td>MCP4661 (10 kΩ, 257 passos): a pedaleira alimenta a ponta, o cursor vai ao anel</td><td>Volume, wah ou qualquer parâmetro vindo do pedal de expressão ligado no controlador ou de rampas automáticas.</td></tr>
-<tr><td>Entrada</td><td>Ligada a um ADC1 por chave analógica</td><td>Segundo pedal de expressão ou footswitch duplo extra.</td></tr>
+<tr><td>Entrada de expressão (jacks próprios)</td><td>Cursor do pedal num ADC1, com resistor de 1 kΩ e capacitor de 100 nF</td><td>Seus pedais de expressão 1 e 2, que podem controlar CC ou as saídas de expressão.</td></tr>
 </tbody></table></div>
 <p class="note">Cada pedaleira tem sua polaridade e resistência de pedal (algumas usam 25 ou 50 kΩ): por isso o modo, a polaridade e a faixa ficam no menu, e o perfil de cada aparelho é salvo.</p>
 <div class="warn"><b>Limite da saída de expressão:</b> o potenciômetro digital só aceita tensões entre 0 V e a alimentação dele (alimente o MCP4661 com 5 V) e precisa do terra em comum com a pedaleira. Quase todas mandam 3,3 V ou 5 V na ponta, o que funciona; meça a sua antes de ligar.</div>
@@ -165,11 +170,12 @@ ul{padding-left:20px;margin:0 0 12px}li{margin-bottom:4px}
 </div></section>
 
 <section class="band" id="caixa"><div class="in">
-<h2>Caixa: Hammond 1590XX furada como o MC4</h2>
+<h2>Chassi impresso em 3D: tampa grossa e metal onde o pé pisa</h2>
 <div class="grid">
-<div class="card"><div class="kv">145 × 121 mm</div><p>A 1590XX (ou genérica do mesmo tamanho, 39 mm de altura; a 1590DD se quiser os 6 jacks com folga) deixa a tela no centro e os 4 footswitches nos cantos com uns 25 mm de folga para o pé. A 1590BB é menor demais: o footswitch bate na placa.</p></div>
-<div class="card"><div class="kv">Janela da tela</div><p>Recorte só a área visível do display e prenda a placa por baixo da tampa com espaçadores M2,5. Uma placa de acrílico de 2 mm por cima protege o touch, mas o toque fica um pouco mais duro; teste antes.</p></div>
-<div class="card"><div class="kv">Traseira</div><p>USB-C (energia, USB MIDI e atualização pelo seu site), MIDI IN e OUT (DIN), MIDI TRS, porta de pedal 1 e 2, entrada de expressão e 9 V. Alimentação de 5 V pelo USB ou um conversor 9 V → 5 V para usar a fonte da pedaleira.</p></div>
+<div class="card"><div class="kv">PETG ou ASA</div><p>PLA amolece no carro ao sol e racha com pisada. Use PETG ou ASA, 4 paredes, 40% de preenchimento em giroide. Cerca de 300 g para tampa e fundo de 150 × 125 × 45 mm.</p></div>
+<div class="card"><div class="kv">Tampa de 4 mm</div><p>Com nervuras por dentro ligando os 4 footswitches às paredes. A porca do footswitch aperta numa arruela de aço de 12 mm por baixo, ou numa chapa de alumínio de 1,5 mm colada na tampa: plástico sozinho afrouxa com o tempo.</p></div>
+<div class="card"><div class="kv">Insertos M3</div><p>Insertos de latão colocados com o ferro de solda em vez de rosca no plástico: o chassi aguenta abrir e fechar várias vezes. A tela vai presa por baixo da tampa nos furos dela, com a janela recortada só na área visível.</p></div>
+<div class="card"><div class="kv">Traseira</div><p>USB-C de painel (energia, USB MIDI e atualização pelo seu site), DIN MIDI IN e OUT, MIDI TRS e sua chave A/B, portas de pedal 1 e 2, expressão 1 e 2 e 9 V. Desenhe os furos a partir das peças que chegarem: as medidas mudam de um fornecedor para outro.</p></div>
 </div>
 </div></section>
 
@@ -222,7 +228,7 @@ typedef struct {
 <div><p><b>Tela:</b> copie o projeto da Nano 3,5" para uma pasta nova e troque a tela PRESET pelo layout acima (2 quadrantes em cima, faixa de informação, 2 embaixo).</p></div>
 <div><p><b>MIDI:</b> comece pela saída TRS/DIN (UART1 a 31 250 baud) e teste com uma pedaleira que mostre a mensagem recebida; depois USB e BLE.</p></div>
 <div><p><b>Portas de pedal:</b> monte uma porta (2 AQY212 + MCP4661) na protoboard e teste com uma pedaleira que tenha entrada de footswitch e de expressão.</p></div>
-<div><p><b>Caixa:</b> fure a 1590XX, monte e leve a um ensaio.</p></div>
+<div><p><b>Chassi:</b> imprima primeiro só a tampa e confira as medidas da tela, dos footswitches e dos jacks; depois o fundo. Monte e leve a um ensaio.</p></div>
 <div><p><b>Site:</b> adicione o produto <code>midi-35</code> ao <code>produtos.json</code> e use o <code>adicionar_versao.py</code> como já faz com a Nano.</p></div>
 </div>
 </div></section>
@@ -298,30 +304,60 @@ setInterval(()=>{st.exp=Math.max(0,Math.min(100,st.exp+Math.round(Math.random()*
 draw();send([0xC0,0],"Banco 1: Bread 'n' Butter · PC 0 · canal 1");
 
 const bom=[
- ['1×','Guition JC3248W535','A mesma da Nano 3,5": ESP32-S3, 16 MB, tela 480×320 com touch.'],
- ['4×','Footswitch momentâneo SPST','Sem trava (soft-touch), 12 mm. Os de trava não servem.'],
- ['1×','MCP23017','Expansor de 16 pinos por I2C: footswitches, chaves das portas e LEDs.'],
- ['1×','MCP4661-103','Potenciômetro digital duplo de 10 kΩ por I2C: as duas saídas de expressão.'],
- ['4×','AQY212 (relé de estado sólido)','Fecham ponta e anel das portas de pedal sem ligar o terra das duas pedaleiras.'],
- ['1×','6N138','Optoacoplador da entrada MIDI IN.'],
- ['2×','DIN 5 pinos fêmea','MIDI IN e MIDI OUT.'],
- ['4×','Jack TRS','MIDI TRS 3,5 mm, portas de pedal 1 e 2 e entrada de expressão (6,35 mm).'],
- ['1×','Caixa 1590XX ou 1590DD','Alumínio, pintada de preto.'],
- ['1×','Conversor 9 V → 5 V','Para usar a fonte da pedaleira (centro negativo) em vez do USB.'],
- ['—','Resistores e capacitores','10 Ω e 33 Ω (MIDI OUT), 220 Ω e 4,7 kΩ (MIDI IN), 470 Ω (AQY212), 100 nF de desacoplamento.']];
-$('bom').innerHTML=bom.map(r=>'<div class="card"><div class="kv">'+r[0]+'</div><h3>'+r[1]+'</h3><p>'+r[2]+'</p></div>').join('');
+ ['Tela e controle'],
+ ['1','Guition JC3248W535','Versão sem caixa (só a placa com tela). Já vem com o cabo de expansão em alguns kits.'],
+ ['4','Footswitch momentâneo SPST','Sem trava (soft-touch), 2 terminais, rosca 12 mm. Não compre os de trava (latching) nem 3PDT.'],
+ ['1','Módulo MCP23017','Placa pronta (CJMCU-2317 ou similar), já com resistores; mais fácil que o chip solto.'],
+ ['1','MCP4661-103E/P','Potenciômetro digital duplo 10 kΩ, encapsulamento DIP-14. Alternativa: MCP4661-103E/ST em adaptador SOIC/TSSOP para DIP.'],
+ ['MIDI'],
+ ['2','DIN 5 pinos fêmea de painel','MIDI IN e MIDI OUT. Fêmea de painel com porca, não de placa.'],
+ ['1','Jack P2 estéreo (TRS 3,5 mm) de painel','MIDI TRS.'],
+ ['1','Mini chave DPDT (2 polos, 2 posições)','Inverte ponta e anel do MIDI TRS: tipo A ou B.'],
+ ['1','6N138','Optoacoplador do MIDI IN, com soquete DIP-8.'],
+ ['1','Diodo 1N4148','Proteção do MIDI IN.'],
+ ['Portas de pedal e expressão'],
+ ['4','AQY212EH','Relé de estado sólido DIP-4, fecha ponta e anel das portas. Equivalente: TLP222A, G3VM-61A1.'],
+ ['4','Jack P10 estéreo (TRS 6,35 mm) de painel','Portas de pedal 1 e 2 e entradas de expressão 1 e 2. Prefira os de corpo fechado.'],
+ ['Alimentação'],
+ ['1','Jack DC 2,1 mm de painel','9 V centro negativo, padrão de pedal.'],
+ ['1','Conversor step-down para 5 V','Mini-360, Mini560 ou MP1584 ajustado em 5 V, pelo menos 1 A.'],
+ ['2','Diodo Schottky 1N5819','Um contra fonte invertida, outro para os 9 V não voltarem para o USB do computador.'],
+ ['1','Extensão USB-C de painel','Macho para fêmea com furos de fixação, 20–30 cm: leva o USB-C da placa até a parede do chassi.'],
+ ['Componentes pequenos'],
+ ['2+2','Resistores 10 Ω e 33 Ω','Um par para o DIN OUT, outro para o TRS.'],
+ ['1','Resistor 220 Ω','Entrada do MIDI IN.'],
+ ['2','Resistor 4,7 kΩ','Saída do 6N138 e pull-up extra do I2C se o módulo não tiver.'],
+ ['4','Resistor 470 Ω','LED interno de cada AQY212.'],
+ ['2','Resistor 1 kΩ','Proteção das entradas de expressão.'],
+ ['6','Capacitor cerâmico 100 nF','Desacoplamento dos chips e filtro das entradas de expressão.'],
+ ['2','Capacitor eletrolítico 10 µF 16 V','Na entrada e na saída do 5 V.'],
+ ['Montagem'],
+ ['1','Placa perfurada 5 × 7 cm','Ou placa ilhada de face dupla.'],
+ ['1','Soquete DIP-14 e 4 soquetes DIP-4','Para trocar os chips sem dessoldar.'],
+ ['1','Kit de cabos JST 1,25 mm','Com pontas de 4 e 8 vias. Confira o passo do conector da sua placa antes: a maioria usa 1,25 mm.'],
+ ['1','Fio de cobre 26 AWG','Rolo flexível, de preferência em 3 ou 4 cores.'],
+ ['1','Barra de pinos e espaguete termo-retrátil','Para ligações e isolamento.'],
+ ['Chassi impresso'],
+ ['1','Filamento PETG ou ASA','Um rolo de 1 kg dá para o chassi e várias reimpressões de teste.'],
+ ['20','Insertos de latão M3 (heat-set)','Altura 4–5 mm.'],
+ ['20','Parafusos M3','Allen ou Phillips, 8 e 10 mm.'],
+ ['4','Parafusos M2,5 ou M3 da tela','Confira o furo da sua JC3248W535 antes de comprar.'],
+ ['4','Arruela de aço 12 mm ou chapa de alumínio 1,5 mm','Reforço sob a porca dos footswitches.'],
+ ['4','Pés de borracha adesivos',''],
+ ['1','Acrílico transparente 2 mm (opcional)','Protege a tela; corte no tamanho da janela.']];
+$('bom').innerHTML=bom.map(r=>r.length===1?'<tr class="g"><td colspan="3">'+r[0]+'</td></tr>':'<tr><td class="pin">'+r[0]+'</td><td><b>'+r[1]+'</b></td><td>'+r[2]+'</td></tr>').join('');
 
 const pins=[
  ['I2C SDA','GPIO 15','Expansão','MCP23017 e MCP4661; pull-up de 4,7 kΩ'],
  ['I2C SCL','GPIO 16','Expansão','Mesmo barramento, 400 kHz'],
  ['Interrupção do MCP23017','GPIO 7','Expansão','Avisa na hora que um footswitch mudou'],
  ['Expressão entrada 1','GPIO 5','Expansão','ADC1; 3,3 V na ponta, cursor no anel'],
- ['Expressão entrada 2 / porta','GPIO 6','Expansão','ADC1; usado quando a porta 2 está em modo entrada'],
+ ['Expressão entrada 2','GPIO 6','Expansão','ADC1; mesmo circuito da entrada 1'],
  ['MIDI OUT (TX)','GPIO 17','I2C / extra','UART1 a 31 250 baud: DIN e TRS em paralelo, com seus resistores'],
  ['MIDI IN (RX)','GPIO 18','I2C / extra','Saída do 6N138'],
  ['Footswitches A–D','GPA0–GPA3','MCP23017','Pull-up interno do MCP'],
  ['Chaves das portas','GPB0–GPB3','MCP23017','Ponta e anel das portas 1 e 2 (AQY212)'],
- ['TRS tipo A/B, LEDs','GPB4–GPB7','MCP23017','Chave analógica e indicadores'],
+ ['Livres','GPB4–GPB7','MCP23017','Sobram para 2 footswitches extras ou LEDs'],
  ['Energia','5 V / GND','USB-C ou P1','GND comum; as portas de pedal ficam isoladas pelos AQY212']];
 $('pins').innerHTML=pins.map(r=>'<tr><td>'+r[0]+'</td><td class="pin">'+r[1]+'</td><td>'+r[2]+'</td><td>'+r[3]+'</td></tr>').join('');
 
