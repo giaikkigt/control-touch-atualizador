@@ -1,0 +1,1 @@
+Tela de cabeça para baixo: em Ajustes > System, a chave "Screen upside down" gira a tela e o toque 180° (fica salvo na placa)

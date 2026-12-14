@@ -15,8 +15,35 @@
     "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
   ],
   "dica": "Se a porta não aparecer ou a conexão falhar: tire e coloque o cabo USB de novo e clique em Conectar.",
-  "atual": "1.5",
+  "atual": "1.6",
   "versoes": [
+    {
+      "versao": "1.6",
+      "data": "2026-12-14",
+      "notas": [
+        "Tela de cabeça para baixo: em Ajustes > System, a chave \"Screen upside down\" gira a tela e o toque 180° (fica salvo na placa)"
+      ],
+      "partes": [
+        {
+          "arquivo": "1.6/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "95ad02814bd2747677ee2683f1536e95b3ad7b78083492db2793a3bc26f9391e"
+        },
+        {
+          "arquivo": "1.6/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "903dec3b501cf1a12632c562aa6e44d55365c0e34b5ff8aedc389c94a5a1cabe"
+        },
+        {
+          "arquivo": "1.6/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 2237072,
+          "sha256": "e511340e8ac878208b3393a3ae2672767bf3d3541ab9c9802160872ad580f094"
+        }
+      ]
+    },
     {
       "versao": "1.5",
       "data": "2026-12-11",
