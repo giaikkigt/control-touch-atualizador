@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Presets Nu Metal · Control Touch</title>
+<meta name="description" content="Presets de guitarra para Nano Cortex e Valeton GP-5 com timbres inspirados em Deftones, Korn, Papa Roach, System of a Down, Linkin Park, Limp Bizkit e outras bandas de nu metal.">
+<link rel="icon" href="../assets/favicon.png">
+<link rel="stylesheet" href="loja.css">
+</head>
+<body>
+<a class="skip" href="#main">Pular para o conteúdo</a>
+<div class="wrap">
+  <header class="top">
+    <a href="../"><img src="../assets/logo.png" alt="Control Touch"></a>
+    <div class="brand"><b>Control Touch</b> Presets</div>
+    <button class="cart-btn" id="abrir-carrinho" aria-haspopup="dialog">
+      Carrinho <span class="badge" id="qtd">0</span>
+    </button>
+  </header>
+
+  <main id="main">
+    <section class="hero">
+      <p class="kicker">Nano Cortex · Valeton GP-5</p>
+      <h1>Os timbres do <span class="accent">nu metal</span> prontos para tocar</h1>
+      <p class="lead">Pacotes de presets inspirados nos timbres de Deftones, Korn, Papa Roach, System of a Down, Linkin Park, Limp Bizkit e outras bandas. Baixe, importe e toque. Cada pacote traz base, limpo, lead e os efeitos que fazem o som.</p>
+      <div class="row">
+        <a class="btn primary" href="#pacotes">Ver pacotes</a>
+        <a class="btn" href="#como-funciona">Como funciona</a>
+      </div>
+    </section>
+
+    <section class="combo" id="combo" aria-labelledby="combo-titulo"></section>
+
+    <section id="pacotes" class="sec">
+      <div class="sec-head">
+        <h2 class="sec-title">Pacotes</h2>
+        <div class="filtros" role="group" aria-label="Filtrar por pedaleira">
+          <button class="chip on" data-plat="todas">Todas</button>
+          <button class="chip" data-plat="nano">Nano Cortex</button>
+          <button class="chip" data-plat="gp5">Valeton GP-5</button>
+        </div>
+        <label class="busca">
+          <span class="sr">Buscar banda</span>
+          <input type="search" id="busca" placeholder="Buscar banda ou música…">
+        </label>
+      </div>
+      <p class="desconto" id="desconto-info"></p>
+      <div class="pacotes" id="lista"></div>
+      <p class="vazio" id="vazio" hidden>Nenhum pacote encontrado.</p>
+    </section>
+
+    <section id="como-funciona" class="sec">
+      <h2 class="sec-title">Como funciona</h2>
+      <ol class="passos">
+        <li><b>Escolha os pacotes</b> e a sua pedaleira no carrinho.</li>
+        <li><b>Pague</b> por Pix ou pelo link de pagamento.</li>
+        <li><b>Receba o link de download</b> pelo WhatsApp ou e-mail, com um PDF explicando como importar.</li>
+        <li><b>Importe</b> no Cortex Cloud (Nano Cortex) ou no Valeton Suite (GP-5) e toque.</li>
+      </ol>
+    </section>
+
+    <section id="duvidas" class="sec">
+      <h2 class="sec-title">Dúvidas</h2>
+      <details><summary>Vai soar igual ao disco?</summary>
+        <p>Os presets chegam bem perto do timbre de cada fase da banda, mas o som final depende da sua guitarra, captadores, afinação e de onde você ouve (fone, caixa, PA). Cada pacote traz um preset de cada parte da música para você ajustar o ganho e os graves ao seu equipamento.</p></details>
+      <details><summary>Preciso de guitarra de 7 cordas?</summary>
+        <p>Não. Cada pacote informa a afinação sugerida; com 6 cordas você pode usar drop ou afinar mais baixo. Os presets funcionam em qualquer afinação.</p></details>
+      <details><summary>Funciona na minha pedaleira?</summary>
+        <p>Os pacotes são feitos para a <b>Neural DSP Nano Cortex</b> e a <b>Valeton GP-5</b>. Cada cartão mostra para quais pedaleiras o pacote está disponível.</p></details>
+      <details><summary>Funciona com a tela Control Touch?</summary>
+        <p>Sim. Os presets aparecem na tela como qualquer outro, com nome e cor, e os efeitos ficam no modo STOMP.</p></details>
+      <details><summary>E se eu não gostar?</summary>
+        <p>Você tem 7 dias depois da compra para pedir o reembolso. É só chamar no WhatsApp.</p></details>
+    </section>
+  </main>
+
+  <footer>
+    <p><a href="../">Control Touch</a> · Presets de guitarra para Nano Cortex e Valeton GP-5</p>
+    <p class="legal">Os nomes das bandas são usados só para descrever o estilo de timbre que cada pacote busca. Os presets são criações independentes, sem ligação, aprovação ou patrocínio das bandas, dos músicos ou das gravadoras. Neural DSP, Nano Cortex e Valeton são marcas dos seus donos.</p>
+  </footer>
+</div>
+
+<!-- carrinho -->
+<div class="overlay" id="overlay" hidden></div>
+<aside class="carrinho" id="carrinho" role="dialog" aria-modal="true" aria-labelledby="carrinho-titulo" hidden>
+  <div class="carrinho-head">
+    <h2 id="carrinho-titulo">Carrinho</h2>
+    <button class="fechar" id="fechar-carrinho" aria-label="Fechar carrinho">×</button>
+  </div>
+  <ul class="itens" id="itens"></ul>
+  <p class="vazio" id="carrinho-vazio">Seu carrinho está vazio.</p>
+  <div class="carrinho-foot" id="carrinho-foot">
+    <label class="campo">Sua pedaleira
+      <select id="pedaleira">
+        <option value="nano">Nano Cortex</option>
+        <option value="gp5">Valeton GP-5</option>
+      </select>
+    </label>
+    <label class="campo">Seu nome
+      <input id="nome" autocomplete="name" placeholder="Como devemos te chamar">
+    </label>
+    <dl class="totais">
+      <div><dt>Subtotal</dt><dd id="subtotal">R$ 0,00</dd></div>
+      <div class="off" id="linha-desc" hidden><dt id="desc-rotulo">Desconto</dt><dd id="desc-valor"></dd></div>
+      <div class="total"><dt>Total</dt><dd id="total">R$ 0,00</dd></div>
+    </dl>
+    <p class="aviso" id="aviso-plat" hidden></p>
+    <button class="btn primary full" id="finalizar">Finalizar pedido</button>
+    <p class="nota" id="nota-pagto"></p>
+  </div>
+</aside>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="catalogo.js"></script>
+<script src="loja.js"></script>
+</body>
+</html>
