@@ -1,0 +1,2 @@
+Novo layout no modo PRESET: segure o botão PRESET para trocar entre os 4 quadros e uma lista com 6 presets (os 4 do banco e os 2 primeiros do banco seguinte). Segure de novo para voltar; a escolha fica salva.
+Na lista, toque numa faixa para carregar o preset ou segure para escolher a cor; as cores são as mesmas nos dois layouts.

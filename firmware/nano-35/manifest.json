@@ -15,8 +15,36 @@
     "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
   ],
   "dica": "Se a porta não aparecer ou a conexão falhar: tire e coloque o cabo USB de novo e clique em Conectar.",
-  "atual": "1.6",
+  "atual": "1.7",
   "versoes": [
+    {
+      "versao": "1.7",
+      "data": "2026-12-16",
+      "notas": [
+        "Novo layout no modo PRESET: segure o botão PRESET para trocar entre os 4 quadros e uma lista com 6 presets (os 4 do banco e os 2 primeiros do banco seguinte). Segure de novo para voltar; a escolha fica salva.",
+        "Na lista, toque numa faixa para carregar o preset ou segure para escolher a cor; as cores são as mesmas nos dois layouts."
+      ],
+      "partes": [
+        {
+          "arquivo": "1.7/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "95ad02814bd2747677ee2683f1536e95b3ad7b78083492db2793a3bc26f9391e"
+        },
+        {
+          "arquivo": "1.7/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "903dec3b501cf1a12632c562aa6e44d55365c0e34b5ff8aedc389c94a5a1cabe"
+        },
+        {
+          "arquivo": "1.7/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 2240176,
+          "sha256": "5cb41546d6aa6813e9e3e712aa4c263d633b8d4cbf46016ec08c6d65a7a6a054"
+        }
+      ]
+    },
     {
       "versao": "1.6",
       "data": "2026-12-14",
