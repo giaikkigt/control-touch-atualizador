@@ -15,8 +15,45 @@
     "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
   ],
   "dica": "Se a porta não aparecer ou a conexão falhar: tire e coloque o cabo USB de novo e clique em Conectar.",
-  "atual": "1.7",
+  "atual": "1.8",
   "versoes": [
+    {
+      "versao": "1.8",
+      "data": "2026-12-27",
+      "notas": [
+        "Presets em números: a tela mostra os presets de 1 a 64, no lugar de 1A a 16D. A ordem é a mesma (1A = 1, 1B = 2, 2A = 5).",
+        "Três telas no modo PRESET: segure o botão PRESET para passar por 4 quadros, lista e 6 quadros. A escolha fica salva.",
+        "Escolher efeito, amp e gabinete no STOMP: segure o bloco para abrir os parâmetros e toque ou segure em TROCAR, no alto, para abrir a lista. Um toque já troca na Nano, e a lista continua aberta para você experimentar outros.",
+        "Mais fácil de tocar e de ler: Bluetooth, gate, salvar e configurações ficaram maiores no topo, e os nomes dos presets cresceram nos quadros e na lista.",
+        "Ícones novos para os efeitos no STOMP: uma cor para cada tipo de efeito. Ligado, o bloco acende com um fundo leve da mesma cor; desligado, fica apagado.",
+        "Parâmetros do amp e do gabinete iguais aos dos efeitos: tela inteira, barras de arrastar para os lados e um botão para ligar e desligar.",
+        "Mais pedais ao mesmo tempo: até 4 pedais MIDI por Bluetooth, além da Nano. Toque no símbolo do Bluetooth para ver a lista e conectar ou desconectar cada um.",
+        "Pedal Guerrilha Box MT-6S por Bluetooth (modo Central, com o nome \"Nano Cortex Controller\"): os botões chamam os presets que aparecem na tela.",
+        "Comandos MIDI para o pedal (valor 127): CC 74 a 79 chamam os presets da tela, CC 72 e 73 voltam e avançam o grupo, CC 80 troca a tela do modo PRESET e CC 71 vai para STOMP.",
+        "Valeton GP-5 junto com a Nano: escolha a GP-5 em Bluetooth > PROCURAR PEDAL MIDI e ela troca de preset junto, no mesmo número. Só o preset muda na GP-5.",
+        "Duas cores novas para os presets: amarelo e laranja vivos (segure um preset para escolher a cor)."
+      ],
+      "partes": [
+        {
+          "arquivo": "1.8/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "c738c4c8e0b4edec5d62b8cb155d560c1a3155f9f9ebe0677bbfd25c141cfd7c"
+        },
+        {
+          "arquivo": "1.8/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "903dec3b501cf1a12632c562aa6e44d55365c0e34b5ff8aedc389c94a5a1cabe"
+        },
+        {
+          "arquivo": "1.8/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 2328432,
+          "sha256": "11632747edce0a192bd76fd80b1728d0ff7bbc7a6c76ae17bd7cbde935c7a32e"
+        }
+      ]
+    },
     {
       "versao": "1.7",
       "data": "2026-12-16",
