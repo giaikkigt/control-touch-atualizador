@@ -15,8 +15,37 @@
     "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
   ],
   "dica": "Se a porta não aparecer ou a conexão falhar: tire e coloque o cabo USB de novo e clique em Conectar.",
-  "atual": "1.9",
+  "atual": "2.0",
   "versoes": [
+    {
+      "versao": "2.0",
+      "data": "2026-12-27",
+      "notas": [
+        "Guerrilha Box MT-6S: segure o botão 4 para ir ao STOMP. Já no STOMP, segurar de novo troca entre a linha de blocos e os quadros coloridos. A escolha fica salva.",
+        "Com os parâmetros de um efeito, do amp ou do gabinete abertos, segurar o 4 fecha a página e mostra o STOMP.",
+        "O pedal precisa enviar CC 71 com valor 127 ao segurar o botão 4, por Bluetooth. Com outros pedais, o CC 71 continua só indo para o STOMP."
+      ],
+      "partes": [
+        {
+          "arquivo": "2.0/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "c738c4c8e0b4edec5d62b8cb155d560c1a3155f9f9ebe0677bbfd25c141cfd7c"
+        },
+        {
+          "arquivo": "2.0/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "903dec3b501cf1a12632c562aa6e44d55365c0e34b5ff8aedc389c94a5a1cabe"
+        },
+        {
+          "arquivo": "2.0/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 2334016,
+          "sha256": "9ccfccddaa88d958af1840b9cc77d3ecd43a6fa276fed802f7598f75f355fc6f"
+        }
+      ]
+    },
     {
       "versao": "1.9",
       "data": "2026-12-27",

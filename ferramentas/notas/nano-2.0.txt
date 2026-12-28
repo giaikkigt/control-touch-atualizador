@@ -1,0 +1,3 @@
+Guerrilha Box MT-6S: segure o botão 4 para ir ao STOMP. Já no STOMP, segurar de novo troca entre a linha de blocos e os quadros coloridos. A escolha fica salva.
+Com os parâmetros de um efeito, do amp ou do gabinete abertos, segurar o 4 fecha a página e mostra o STOMP.
+O pedal precisa enviar CC 71 com valor 127 ao segurar o botão 4, por Bluetooth. Com outros pedais, o CC 71 continua só indo para o STOMP.
