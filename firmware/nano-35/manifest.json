@@ -15,8 +15,37 @@
     "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
   ],
   "dica": "Se a porta não aparecer ou a conexão falhar: tire e coloque o cabo USB de novo e clique em Conectar.",
-  "atual": "1.8",
+  "atual": "1.9",
   "versoes": [
+    {
+      "versao": "1.9",
+      "data": "2026-12-27",
+      "notas": [
+        "STOMP em quadros coloridos: segure o botão STOMP para trocar entre a linha de blocos e 7 quadros grandes. O quadro ligado fica todo colorido e o desligado, quase apagado. A escolha fica salva.",
+        "Gabinete por saída: segure o gabinete no STOMP e toque em Saída L ou Saída R para ligar ou tirar o gabinete naquela saída. Serve, por exemplo, para mandar uma saída sem gabinete para um power amp e a outra com gabinete para a mesa. Esse ajuste vale para todos os presets.",
+        "O ícone do gabinete mostra onde ele está ligado: todo aceso nas duas saídas, só a metade esquerda na L, só a metade direita na R e apagado quando está desligado."
+      ],
+      "partes": [
+        {
+          "arquivo": "1.9/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "c738c4c8e0b4edec5d62b8cb155d560c1a3155f9f9ebe0677bbfd25c141cfd7c"
+        },
+        {
+          "arquivo": "1.9/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "903dec3b501cf1a12632c562aa6e44d55365c0e34b5ff8aedc389c94a5a1cabe"
+        },
+        {
+          "arquivo": "1.9/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 2333808,
+          "sha256": "66041a54a5736adeea642225a260368c722ab614df2fab8a62234a2e6778b58a"
+        }
+      ]
+    },
     {
       "versao": "1.8",
       "data": "2026-12-27",

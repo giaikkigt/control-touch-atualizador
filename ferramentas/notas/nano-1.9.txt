@@ -1,0 +1,3 @@
+STOMP em quadros coloridos: segure o botão STOMP para trocar entre a linha de blocos e 7 quadros grandes. O quadro ligado fica todo colorido e o desligado, quase apagado. A escolha fica salva.
+Gabinete por saída: segure o gabinete no STOMP e toque em Saída L ou Saída R para ligar ou tirar o gabinete naquela saída. Serve, por exemplo, para mandar uma saída sem gabinete para um power amp e a outra com gabinete para a mesa. Esse ajuste vale para todos os presets.
+O ícone do gabinete mostra onde ele está ligado: todo aceso nas duas saídas, só a metade esquerda na L, só a metade direita na R e apagado quando está desligado.
