@@ -15,8 +15,37 @@
     "Escolha a versão e clique em Atualizar. Não desligue o cabo até terminar."
   ],
   "dica": "Se a porta não aparecer ou a conexão falhar: tire e coloque o cabo USB de novo e clique em Conectar.",
-  "atual": "2.0",
+  "atual": "2.1",
   "versoes": [
+    {
+      "versao": "2.1",
+      "data": "2026-12-28",
+      "notas": [
+        "Listas novas para escolher efeito, amp e gabinete: fundo preto, com a cor de cada tipo. O escolhido aparece maior e colorido.",
+        "Abra os parâmetros de um bloco e toque em TROCAR. A lista inteira rola de uma vez, e o botão no alto liga e desliga.",
+        "No amp e no gabinete, a biblioteca da Nano fica na mesma lista (botão Biblioteca). Antes de colocar um item, a tela mostra qual sai do lugar."
+      ],
+      "partes": [
+        {
+          "arquivo": "2.1/bootloader.bin",
+          "endereco": "0x0",
+          "tamanho": 22160,
+          "sha256": "c738c4c8e0b4edec5d62b8cb155d560c1a3155f9f9ebe0677bbfd25c141cfd7c"
+        },
+        {
+          "arquivo": "2.1/partition-table.bin",
+          "endereco": "0x8000",
+          "tamanho": 3072,
+          "sha256": "903dec3b501cf1a12632c562aa6e44d55365c0e34b5ff8aedc389c94a5a1cabe"
+        },
+        {
+          "arquivo": "2.1/app.bin",
+          "endereco": "0x10000",
+          "tamanho": 2347424,
+          "sha256": "28f4a90201bf64bb17df2b064ea3fbf5900db681edaeaebfda8f8113e9f20f4c"
+        }
+      ]
+    },
     {
       "versao": "2.0",
       "data": "2026-12-27",

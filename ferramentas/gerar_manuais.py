@@ -24,7 +24,7 @@ CON_43 = """<p>Use a porta <b>USB-C marcada USB</b>. Ela serve para as duas cois
 
 MANUAIS = {
     "nano-35": dict(fonte="nano.html", pdf="manual-control-touch-nano-3.5.pdf", subs={
-        "TAMANHO": '3,5"', "VERSAO": "2.0", "CLS": "p35", "T": "telas/35",
+        "TAMANHO": '3,5"', "VERSAO": "2.1", "CLS": "p35", "T": "telas/35",
         "FOTO": "fotos/pedalboard-nano-35.png", "CONEXOES": CON_35,
         "ESPEC": "<tr><td>Tela</td><td>3,5\" sensível ao toque, 480 × 320</td></tr>"
                  "<tr><td>Placa</td><td>Guition JC3248W535 (ESP32-S3, 16 MB)</td></tr>"

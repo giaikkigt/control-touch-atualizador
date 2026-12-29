@@ -1,0 +1,3 @@
+Listas novas para escolher efeito, amp e gabinete: fundo preto, com a cor de cada tipo. O escolhido aparece maior e colorido.
+Abra os parâmetros de um bloco e toque em TROCAR. A lista inteira rola de uma vez, e o botão no alto liga e desliga.
+No amp e no gabinete, a biblioteca da Nano fica na mesma lista (botão Biblioteca). Antes de colocar um item, a tela mostra qual sai do lugar.
